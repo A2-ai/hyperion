@@ -1,32 +1,3 @@
-# hyperion (development version)
-
-## Breaking changes
-
-- `init_scm()` returns the path to the config instead of the
-  `hyperion_nonmem_scm` object. A config that already exists is reported
-  and its path returned instead of raising an error (`overwrite = TRUE`
-  still replaces it), with a warning when the effect names passed differ
-  from those in the file.
-- `add_scm_effect()`, `update_scm_effect()`, `remove_scm_effect()` and
-  `update_scm_settings()` take the config path instead of the object and
-  return the path. Each prints what it wrote; use `read_scm()` to read the
-  updated config.
-
-## New features
-
-- `check_scm()`, `get_scm_status()` and `summary()` of an SCM process print
-  as facts and tables, like `summary()` of a model, instead of pharos' text.
-  Rendered documents get the same layout as HTML tables. The objects are
-  unchanged, with pharos' rendering still in their `text` attribute.
-- Printing an SCM config shows where the covariance step runs.
-- `get_scm_model()` reads a model fitted by an SCM process, by round and
-  candidate or by stage (`"reference"`, `"forward_final"`,
-  `"final"`), as a `hyperion_nonmem_model`.
-- `get_scm_lineage()` builds the lineage tree of an SCM process's fits from
-  its process record, for a run summary table with
-  `hyperion.tables::apply_summary_spec()`. Each node carries the covariates
-  in its model.
-
 # hyperion 0.7.0
 
 ## Breaking changes
@@ -37,26 +8,23 @@
 
 ## New features
 
-- Stepwise covariate modeling (SCM), driving `pharos nonmem scm` on SLURM.
-  `init_scm()` writes `<stem>scm.toml` with the candidate `effects`;
-  `read_scm()` reads it back, `update_scm_settings()` edits its settings in
-  place, and `add_scm_effect()`, `update_scm_effect()` and
-  `remove_scm_effect()` its effects (`ScmEffect()` builds one).
-- `check_scm()` shows the plan a config resolves to and whether a started
-  process can resume under it. It only reads the output directory, so it
-  takes no `overwrite`; `submit_scm_to_slurm()` starts or resumes the
-  process as a SLURM driver job and `stop_scm()` pauses it.
-- `get_scm_status()` and `summary()` return the process record and print
-  pharos' rendering. `pharos nonmem scm run` is not wrapped.
-- New vignette: `vignette("scm")`.
-
-## Bug fixes
-
-- Printing, `get_fixed_parameters()`, `get_model_comment_info()` and
-  `check_dataset()` no longer abort the R session for a model with a bare
-  `$COVARIANCE` (or any record whose options are empty). Rust rebuilds the
-  model from the object's source text instead of deserializing the R list,
-  which crashed in extendr 0.9.0 on R >= 4.5.
+- Stepwise covariate modeling (SCM) suite for covariate analysis.
+  `init_scm()` writes `<stem>scm.toml` and allows users to fill in covariates. 
+  `read_scm()` reads the `<stem>scm.toml` similarly to how `read_model()` reads a model file.
+- `update_scm_settings()` edits the settings of an SCM config in place, and
+  `add_scm_effect()`, `update_scm_effect()` and `remove_scm_effect()` give the
+  ability to update covariates, their types, initial estimates, and bounds.
+- `check_scm()` shows the planned process for an existing config file.
+- `submit_scm_to_slurm()` starts or resumes the process as a SLURM driver job and `stop_scm()` pauses it.
+- `get_scm_status()` and `summary()` return the process record.
+  `check_scm()`, `get_scm_status()` and `summary()` print as facts and
+  tables, like `summary()` of a model, and rendered documents get the same
+  layout as HTML tables.
+- `get_scm_model()` reads a model fitted by an SCM process, by round and
+  candidate or by stage (`"reference"`, `"forward_final"`, `"final"`), as a
+  `hyperion_nonmem_model`.
+- `get_scm_lineage()` builds the lineage tree of an SCM process's fits from
+  its process record.
 
 # hyperion 0.6.0
 

@@ -556,6 +556,19 @@ test_that("get_scm_lineage() builds the tree of the process's fits from its reco
     "scm,final"
   ))
   expect_true(all(file.exists(file.path(attr(summary(comp), "project_root"), vapply(tree$nodes, `[[`, "", "name")))))
+  # A forward model used as it is (cov_step on) is the fit selected last:
+  # that node is tagged as the forward model, and no node is added.
+  record <- summary(comp)
+  record$forward_final$model <- record$forward_final$source
+  record$forward_final$status <- "reused"
+  reused <- scm_lineage_nodes(record)
+  names <- vapply(reused, function(n) n$name, character(1))
+  expect_false(anyDuplicated(names) > 0)
+  expect_length(reused, length(tree$nodes) - 1)
+  forward <- Filter(function(n) "forward_final" %in% unlist(n$model$tags), reused)
+  expect_length(forward, 1)
+  expect_match(forward[[1]]$name, "forward_round2/1001_crcl_cl.mod", fixed = TRUE)
+  expect_equal(unlist(forward[[1]]$model$tags), c("scm", "forward_round2", "selected", "forward_final"))
   expect_snapshot(print(tree))
 
   expect_error(get_scm_lineage(read_scm(scm_fixture("scm", "1001scm.toml"))), "has not started")

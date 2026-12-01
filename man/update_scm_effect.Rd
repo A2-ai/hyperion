@@ -15,24 +15,20 @@ update_scm_effect(
 )
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), as returned by
-\code{\link[=init_scm]{init_scm()}}.}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
 
 \item{name}{Effect to update: its name, or an \code{\link[=ScmEffect]{ScmEffect()}} that replaces
-the effect of that name entirely.}
+it entirely.}
 
-\item{type, initial, fixed, lower, upper}{Optional settings for the effect:
-the type (\code{"continuous"}, the pharos default, or \code{"categorical"}), the
-initial estimate while tested, the value fixed at while held out, and
-the bounds while tested.}
+\item{type, initial, fixed, lower, upper}{Optional settings for the effect.
+See \code{\link[=ScmEffect]{ScmEffect()}}.}
 }
 \value{
-Invisibly returns the path to the SCM config.
+The path to the SCM config (invisible).
 }
 \description{
-Replaces the given settings on the named effect, leaves its other
-settings unchanged, and writes the config. Edits are written to the
-file; use \code{\link[=read_scm]{read_scm()}} to read the updated config.
+Replaces the given settings on the named effect and leaves its other
+settings unchanged.
 }
 \examples{
 \dontrun{

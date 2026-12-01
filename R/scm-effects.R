@@ -20,16 +20,12 @@ scm_number_property <- function() {
 
 #' SCM candidate effect
 #'
-#' Represents one entry of an SCM config's `effects` array: a covariate
-#' effect named by its `$THETA` comment in the initial model, with the
-#' optional settings pharos uses when testing it. [init_scm()],
-#' [add_scm_effect()] and [update_scm_effect()] accept an `ScmEffect` in
-#' place of a name.
+#' Represents one candidate effect of an SCM config, named by its `$THETA`
+#' comment in the initial model.
 #'
 #' @param name Name of the effect's `$THETA` comment in the model (e.g.,
 #'   `"WT_CL"`).
-#' @param type Effect type: `"continuous"` (the pharos default when omitted)
-#'   or `"categorical"`.
+#' @param type Effect type: `"continuous"` (the default) or `"categorical"`.
 #' @param initial Initial estimate of the theta while the effect is tested.
 #' @param fixed Value the theta is fixed at while the effect is held out.
 #' @param lower,upper Bounds on the theta while the effect is tested.
@@ -248,19 +244,14 @@ scm_available_effects <- function(current) {
 
 #' Add a candidate effect to an SCM config
 #'
-#' Appends an effect to the config's `effects` and writes the config. Edits
-#' are written to the file; use [read_scm()] to read the updated config.
+#' Appends an effect to the SCM config's `effects`.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`), as returned by
-#'   [init_scm()].
+#' @param path Path to the SCM config (`<stem>scm.toml`).
 #' @param name Effect to add: the name of its `$THETA` comment in the model,
-#'   or an [ScmEffect()]. A vector of several names adds several effects
-#'   without settings.
-#' @param type,initial,fixed,lower,upper Optional settings for the effect:
-#'   the type (`"continuous"`, the pharos default, or `"categorical"`), the
-#'   initial estimate while tested, the value fixed at while held out, and
-#'   the bounds while tested.
-#' @return Invisibly returns the path to the SCM config.
+#'   a vector of names, or an [ScmEffect()].
+#' @param type,initial,fixed,lower,upper Optional settings for the effect.
+#'   See [ScmEffect()].
+#' @return The path to the SCM config (invisible).
 #' @seealso [update_scm_effect()], [remove_scm_effect()]
 #' @export
 #'
@@ -320,14 +311,13 @@ add_scm_effect <- function(
 
 #' Update a candidate effect in an SCM config
 #'
-#' Replaces the given settings on the named effect, leaves its other
-#' settings unchanged, and writes the config. Edits are written to the
-#' file; use [read_scm()] to read the updated config.
+#' Replaces the given settings on the named effect and leaves its other
+#' settings unchanged.
 #'
 #' @inheritParams add_scm_effect
 #' @param name Effect to update: its name, or an [ScmEffect()] that replaces
-#'   the effect of that name entirely.
-#' @return Invisibly returns the path to the SCM config.
+#'   it entirely.
+#' @return The path to the SCM config (invisible).
 #' @seealso [add_scm_effect()], [remove_scm_effect()]
 #' @export
 #'
@@ -385,14 +375,11 @@ update_scm_effect <- function(
 
 #' Remove a candidate effect from an SCM config
 #'
-#' Removes effects from the config's `effects` by name and writes the
-#' config. Edits are written to the file; use [read_scm()] to read the
-#' updated config.
+#' Removes effects from the SCM config's `effects` by name.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`), as returned by
-#'   [init_scm()].
+#' @param path Path to the SCM config (`<stem>scm.toml`).
 #' @param name Name(s) of the effects to remove.
-#' @return Invisibly returns the path to the SCM config.
+#' @return The path to the SCM config (invisible).
 #' @seealso [add_scm_effect()], [update_scm_effect()]
 #' @export
 #'

@@ -7,36 +7,25 @@
 init_scm(model, effects = NULL, overwrite = FALSE)
 }
 \arguments{
-\item{model}{Path to the initial model (\code{.mod}/\code{.ctl}), or a
-\code{hyperion_nonmem_model} object.}
+\item{model}{Path to the initial model, or a \code{hyperion_nonmem_model} object.}
 
 \item{effects}{Candidate effects, each named by its \verb{$THETA} comment in
-the model. Either a character vector of names, or a list whose elements
-are a name, an \code{\link[=ScmEffect]{ScmEffect()}}, or a list of the form \code{list(name = , type = , initial = , fixed = , lower = , upper = )}, where \code{type} is
-\code{"continuous"} (the default) or \code{"categorical"} and the numeric fields
-are optional. \code{NULL} writes a config with no effects, to be added with
-\code{\link[=add_scm_effect]{add_scm_effect()}} or by hand. If the config already exists, the
-effects are not written, and a warning is raised when their names
-differ from those in the file.}
+the model: a character vector of names, or a list of names,
+\code{\link[=ScmEffect]{ScmEffect()}} objects, or lists of effect settings. Default \code{NULL}
+writes no effects.}
 
 \item{overwrite}{Whether to replace an existing config. Default \code{FALSE}.}
 }
 \value{
-Invisibly returns the path to the SCM config. Use \code{\link[=read_scm]{read_scm()}} to
-read it.
+The path to the SCM config (invisible).
 }
 \description{
 Writes a starter SCM config (\verb{<stem>scm.toml}) and creates the SCM
-directory beside the model, as \verb{pharos nonmem scm init} does, with the
-candidate effects filled in. If the config already exists, it is left
-unchanged and its path is returned, so the same call can be run again.
-Use \code{overwrite = TRUE} to replace it.
+directory beside the model.
 }
 \examples{
 \dontrun{
-config <- init_scm("model/nonmem/run001.mod", effects = c("WT_CL", "CRCL_CL"))
-scm <- read_scm(config)
-check_scm(scm)
+init_scm("model/nonmem/run001.mod", effects = c("WT_CL", "CRCL_CL"))
 
 init_scm(
   "model/nonmem/run001.mod",

@@ -7,48 +7,15 @@
 get_scm_lineage(scm)
 }
 \arguments{
-\item{scm}{A \code{hyperion_nonmem_scm} object from \code{\link[=read_scm]{read_scm()}}, or the path
-to the SCM config (\verb{<stem>scm.toml}).}
+\item{scm}{A \code{hyperion_nonmem_scm} object, or the path to the SCM config.}
 }
 \value{
 A \code{hyperion_nonmem_tree} S3 object of the fits recorded so far.
 }
 \description{
 Builds the lineage tree of an SCM process's fits from its process record.
-The result is the same \code{hyperion_nonmem_tree} object that
-\code{\link[=get_model_lineage]{get_model_lineage()}} returns for a project, so it can be used wherever a
-lineage is: \code{hyperion.tables::apply_summary_spec()} makes a run summary
-table of the process from it, with one row per fit and sections taken
-from the tags.
-}
-\details{
-The tree contains the base fit, the attempt that counted for each
-candidate in every round, the re-fit of the forward model (when it has
-one of its own), and the final model. Each fit is based on the model its
-round tested against, so the dOFV and p-value in a summary are those of
-the round. The forward model and the final model are based on the
-reference fit.
-
-Each node is tagged \code{"scm"} and with its round (\code{"reference"},
-\code{"forward_round1"}, ..., \code{"forward_final"}, \code{"final"}). The
-candidate a round selected is also tagged \code{"selected"}, and a fit that
-was retried is tagged \code{"retry"}. When the round fits already ran the
-covariance step, the forward model is not re-fitted: the fit selected
-last is the forward model, and is tagged \code{"forward_final"} as well.
-
-The description of a node is the step of its fit, as pharos writes it to
-the fits' metadata: what a candidate adds or drops (e.g.,
-\code{"add CRCL_CL"}), or the name of a fit that is not a candidate (e.g.,
-\code{"base model"}).
-
-Each node also has a \code{covariates} element listing the covariates in its
-model, taken from the process record. The fits' metadata does not hold
-these, so a lineage from \code{\link[=get_model_lineage]{get_model_lineage()}} has none. Use
-\code{hyperion.tables::scm_summary_spec(show_all_covariates = TRUE)} to show
-them.
-
-Unlike \code{\link[=get_model_lineage]{get_model_lineage()}}, this function does not need the fits'
-metadata files, so it works wherever the process ran.
+Each fit is based on the model its round tested against and is tagged with
+its round.
 }
 \examples{
 \dontrun{

@@ -7,18 +7,15 @@
 remove_scm_effect(path, name)
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), as returned by
-\code{\link[=init_scm]{init_scm()}}.}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
 
 \item{name}{Name(s) of the effects to remove.}
 }
 \value{
-Invisibly returns the path to the SCM config.
+The path to the SCM config (invisible).
 }
 \description{
-Removes effects from the config's \code{effects} by name and writes the
-config. Edits are written to the file; use \code{\link[=read_scm]{read_scm()}} to read the
-updated config.
+Removes effects from the SCM config's \code{effects} by name.
 }
 \examples{
 \dontrun{

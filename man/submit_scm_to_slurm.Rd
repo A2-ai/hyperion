@@ -18,8 +18,7 @@ submit_scm_to_slurm(
 )
 }
 \arguments{
-\item{scm}{A \code{hyperion_nonmem_scm} object from \code{\link[=read_scm]{read_scm()}}, or the path
-to the SCM config (\verb{<stem>scm.toml}).}
+\item{scm}{A \code{hyperion_nonmem_scm} object, or the path to the SCM config.}
 
 \item{num_rounds}{Number of rounds after which to pause. \code{NULL} uses the
 config's \code{num_rounds}.}
@@ -32,16 +31,16 @@ config's \code{num_rounds}.}
 
 \item{max_concurrent}{Maximum number of fits running at once.}
 
-\item{shared_node}{Whether to run every fit on one whole node instead of
-one SLURM job per fit. Default \code{FALSE}.}
+\item{shared_node}{Whether to run every fit on one whole node. Default
+\code{FALSE}.}
 
-\item{overwrite}{Whether to discard the SCM process already in the output
-directory and start fresh. Default \code{FALSE}.}
+\item{overwrite}{Whether to discard the existing SCM process and start
+over. Default \code{FALSE}.}
 
 \item{verbose}{Whether to include DEBUG logs in the driver's SLURM log.
 Default \code{FALSE}.}
 
-\item{allow_version_mismatch}{Whether to submit even when the \code{pharos} on
+\item{allow_version_mismatch}{Whether to submit when the \code{pharos} on
 \code{PATH} is not the version hyperion expects. Default \code{FALSE}.}
 }
 \value{
@@ -49,15 +48,13 @@ Default \code{FALSE}.}
 }
 \description{
 Queues the SCM driver as a SLURM job, which submits the model fits and
-waits for them. Submitting the config of a paused or stopped process
-resumes it.
+waits for them. Submitting a paused or stopped process resumes it.
 }
 \examples{
 \dontrun{
 scm <- read_scm("model/nonmem/scm/run001scm.toml")
 check_scm(scm)
-submit_scm_to_slurm(scm, partition = "cpu")
 submit_scm_to_slurm(scm, num_rounds = 2)
-submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu32")
+submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu2mem4gb")
 }
 }

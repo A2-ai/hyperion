@@ -7,12 +7,10 @@
 read_scm(path)
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}) written by
-\code{\link[=init_scm]{init_scm()}}.}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
 }
 \value{
-A \code{hyperion_nonmem_scm} S3 object: the config's keys as a list,
-with the candidate effects as \link{ScmEffect} objects under
+A \code{hyperion_nonmem_scm} S3 object. Candidate effects are under
 \code{covariates$effects}.
 }
 \description{
@@ -20,7 +18,6 @@ Read an SCM config
 }
 \examples{
 \dontrun{
-scm <- read_scm("model/nonmem/scm/run001scm.toml")
-scm$covariates$effects
+read_scm("model/nonmem/scm/run001scm.toml")
 }
 }

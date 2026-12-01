@@ -17,8 +17,7 @@ ScmEffect(
 \item{name}{Name of the effect's \verb{$THETA} comment in the model (e.g.,
 \code{"WT_CL"}).}
 
-\item{type}{Effect type: \code{"continuous"} (the pharos default when omitted)
-or \code{"categorical"}.}
+\item{type}{Effect type: \code{"continuous"} (the default) or \code{"categorical"}.}
 
 \item{initial}{Initial estimate of the theta while the effect is tested.}
 
@@ -30,11 +29,8 @@ or \code{"categorical"}.}
 An \code{ScmEffect} object.
 }
 \description{
-Represents one entry of an SCM config's \code{effects} array: a covariate
-effect named by its \verb{$THETA} comment in the initial model, with the
-optional settings pharos uses when testing it. \code{\link[=init_scm]{init_scm()}},
-\code{\link[=add_scm_effect]{add_scm_effect()}} and \code{\link[=update_scm_effect]{update_scm_effect()}} accept an \code{ScmEffect} in
-place of a name.
+Represents one candidate effect of an SCM config, named by its \verb{$THETA}
+comment in the initial model.
 }
 \examples{
 \dontrun{

@@ -99,7 +99,7 @@ dependencies = [
 [[package]]
 name = "config"
 version = "0.1.0"
-source = "git+https://github.com/a2-ai/pharos?branch=scm-work#2d817daa2bf81da2bbf4ff1af85e269a98a8ea66"
+source = "git+https://github.com/a2-ai/pharos?branch=main#af4b4a41f814240ddad19f62a5deed46fbfafc32"
 dependencies = [
  "anyhow",
  "fs-err",
@@ -557,7 +557,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "nonmem"
 version = "0.1.0"
-source = "git+https://github.com/a2-ai/pharos?branch=scm-work#2d817daa2bf81da2bbf4ff1af85e269a98a8ea66"
+source = "git+https://github.com/a2-ai/pharos?branch=main#af4b4a41f814240ddad19f62a5deed46fbfafc32"
 dependencies = [
  "anyhow",
  "blake3",
@@ -586,7 +586,7 @@ dependencies = [
 [[package]]
 name = "nonmem-parser"
 version = "0.1.0"
-source = "git+https://github.com/a2-ai/pharos?branch=scm-work#2d817daa2bf81da2bbf4ff1af85e269a98a8ea66"
+source = "git+https://github.com/a2-ai/pharos?branch=main#af4b4a41f814240ddad19f62a5deed46fbfafc32"
 dependencies = [
  "anyhow",
  "distrs",
@@ -782,7 +782,7 @@ dependencies = [
 [[package]]
 name = "scheduler"
 version = "0.1.0"
-source = "git+https://github.com/a2-ai/pharos?branch=scm-work#2d817daa2bf81da2bbf4ff1af85e269a98a8ea66"
+source = "git+https://github.com/a2-ai/pharos?branch=main#af4b4a41f814240ddad19f62a5deed46fbfafc32"
 dependencies = [
  "anyhow",
  "config",
@@ -1021,7 +1021,7 @@ checksum = "81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3"
 [[package]]
 name = "utils"
 version = "0.1.0"
-source = "git+https://github.com/a2-ai/pharos?branch=scm-work#2d817daa2bf81da2bbf4ff1af85e269a98a8ea66"
+source = "git+https://github.com/a2-ai/pharos?branch=main#af4b4a41f814240ddad19f62a5deed46fbfafc32"
 dependencies = [
  "anyhow",
  "fs-err",

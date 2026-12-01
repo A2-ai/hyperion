@@ -21,25 +21,17 @@
 
 \item{candidate}{Candidate to show. Default \code{NULL} shows every candidate.}
 
-\item{long, timing, files}{Logical, if TRUE adds the corresponding detail to
-the printed summary: each candidate's estimate, degrees of freedom and
-attempts; the time the fits took; the files each run produced. Default
-is FALSE.}
+\item{long, timing, files}{Logical, if TRUE adds estimates and attempts,
+fit times, or run files to the printed summary. Default is FALSE.}
 
 \item{...}{Additional arguments (currently unused)}
 }
 \value{
-A \code{hyperion_nonmem_scm_summary} S3 object (also of class
-\code{hyperion_nonmem_scm_record}) with attributes \code{text} (the summary as
-rendered by pharos), \code{view} (the arguments above, which its print
-method follows), \code{out_dir} and \code{project_root}.
+A \code{hyperion_nonmem_scm_summary} S3 object
 }
 \description{
-Summarizes the results of an SCM process. The summary prints the process
-facts with the path the covariates took; the base, forward and
-final models; and each round with its decision, its
-reference, and a table of its candidates showing their OFV, dOFV against
-the reference, p-value, and which candidate the round added or dropped.
+Summarizes the results of an SCM process: the path the covariates took,
+the base, forward and final models, and each round with its candidates.
 }
 \examples{
 \dontrun{

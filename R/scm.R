@@ -17,16 +17,13 @@ SLURM_INHERITED_VARS <- c(
 
 #' Read an SCM config
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`) written by
-#'   [init_scm()].
-#' @return A `hyperion_nonmem_scm` S3 object: the config's keys as a list,
-#'   with the candidate effects as [ScmEffect] objects under
+#' @param path Path to the SCM config (`<stem>scm.toml`).
+#' @return A `hyperion_nonmem_scm` S3 object. Candidate effects are under
 #'   `covariates$effects`.
 #' @export
 #'
 #' @examples \dontrun{
-#' scm <- read_scm("model/nonmem/scm/run001scm.toml")
-#' scm$covariates$effects
+#' read_scm("model/nonmem/scm/run001scm.toml")
 #' }
 read_scm <- function(path) {
   check_scm_config_path(path, must_exist = TRUE)
@@ -179,27 +176,21 @@ scm_setting <- function(key, value) {
 
 #' Update the settings of an SCM config
 #'
-#' Writes the given settings into the SCM config (`<stem>scm.toml`) and
-#' leaves the other settings unchanged. Edits are written to the file; use
-#' [read_scm()] to read the updated config. Candidate effects are edited
-#' with [add_scm_effect()], [update_scm_effect()] and [remove_scm_effect()].
+#' Overwrites the given settings in the SCM config and leaves the others
+#' unchanged.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`), as returned by
-#'   [init_scm()].
+#' @param path Path to the SCM config (`<stem>scm.toml`).
 #' @param direction Phases to run: `"forward"`, `"backward"`, or both.
-#' @param forward_alpha,backward_alpha P-value threshold for adding a
-#'   covariate in forward selection, and for keeping one in backward
-#'   elimination.
+#' @param forward_alpha,backward_alpha P-value thresholds for forward
+#'   selection and backward elimination.
 #' @param max_retries Number of retries for a failed fit.
-#' @param retry_jitter Fraction by which a retry perturbs the estimates it
-#'   starts from.
+#' @param retry_jitter Fraction by which a retry jitters its estimates.
 #' @param num_rounds Number of rounds after which to pause. `0` runs all
 #'   rounds.
 #' @param cov_step Whether the generated models run `$COVARIANCE`.
-#' @param forward_final_cov_step,final_cov_step Whether the
-#'   forward model and the final model are re-fitted with
-#'   `$COVARIANCE` on.
-#' @return Invisibly returns the path to the SCM config.
+#' @param forward_final_cov_step,final_cov_step Whether the forward model and
+#'   the final model are re-fitted with `$COVARIANCE` on.
+#' @return The path to the SCM config (invisible).
 #' @export
 #'
 #' @examples \dontrun{
@@ -247,32 +238,20 @@ update_scm_settings <- function(
 #' Initialize an SCM process for a model
 #'
 #' Writes a starter SCM config (`<stem>scm.toml`) and creates the SCM
-#' directory beside the model, as `pharos nonmem scm init` does, with the
-#' candidate effects filled in. If the config already exists, it is left
-#' unchanged and its path is returned, so the same call can be run again.
-#' Use `overwrite = TRUE` to replace it.
+#' directory beside the model.
 #'
-#' @param model Path to the initial model (`.mod`/`.ctl`), or a
-#'   `hyperion_nonmem_model` object.
+#' @param model Path to the initial model, or a `hyperion_nonmem_model` object.
 #' @param effects Candidate effects, each named by its `$THETA` comment in
-#'   the model. Either a character vector of names, or a list whose elements
-#'   are a name, an [ScmEffect()], or a list of the form `list(name = , type
-#'   = , initial = , fixed = , lower = , upper = )`, where `type` is
-#'   `"continuous"` (the default) or `"categorical"` and the numeric fields
-#'   are optional. `NULL` writes a config with no effects, to be added with
-#'   [add_scm_effect()] or by hand. If the config already exists, the
-#'   effects are not written, and a warning is raised when their names
-#'   differ from those in the file.
+#'   the model: a character vector of names, or a list of names,
+#'   [ScmEffect()] objects, or lists of effect settings. Default `NULL`
+#'   writes no effects.
 #' @param overwrite Whether to replace an existing config. Default `FALSE`.
-#' @return Invisibly returns the path to the SCM config. Use [read_scm()] to
-#'   read it.
+#' @return The path to the SCM config (invisible).
 #' @seealso [read_scm()], [add_scm_effect()], [remove_scm_effect()]
 #' @export
 #'
 #' @examples \dontrun{
-#' config <- init_scm("model/nonmem/run001.mod", effects = c("WT_CL", "CRCL_CL"))
-#' scm <- read_scm(config)
-#' check_scm(scm)
+#' init_scm("model/nonmem/run001.mod", effects = c("WT_CL", "CRCL_CL"))
 #'
 #' init_scm(
 #'   "model/nonmem/run001.mod",
@@ -339,21 +318,11 @@ warn_scm_effects_differ <- function(current, given) {
 #' Check an SCM config
 #'
 #' Resolves an SCM config to its plan without writing or running anything.
-#' The plan prints its facts (the model, the direction and alphas, the
-#' retries a failed fit gets, where the covariance step runs, and the
-#' maximum number of models it can fit), a table of its candidate effects,
-#' the SCM process already in its output directory with what the plan
-#' changes about it, and its warnings.
 #'
-#' @param scm A `hyperion_nonmem_scm` object from [read_scm()], or the path
-#'   to the SCM config (`<stem>scm.toml`).
+#' @param scm A `hyperion_nonmem_scm` object, or the path to the SCM config.
 #' @param num_rounds Number of rounds after which to pause. `NULL` uses the
 #'   config's `num_rounds`; `0L` runs all rounds.
-#'
-#' @return A `hyperion_nonmem_scm_plan` S3 object: the plan (`model`,
-#'   `out_dir`, `candidates`, `options`, ...) with attributes `text` (the plan
-#'   as rendered by pharos), `warnings`, `resumable`, `out_dir` and
-#'   `project_root`.
+#' @return A `hyperion_nonmem_scm_plan` S3 object.
 #' @export
 #'
 #' @examples \dontrun{
@@ -368,24 +337,22 @@ check_scm <- function(scm, num_rounds = NULL) {
 #' Submit an SCM process to SLURM
 #'
 #' Queues the SCM driver as a SLURM job, which submits the model fits and
-#' waits for them. Submitting the config of a paused or stopped process
-#' resumes it.
+#' waits for them. Submitting a paused or stopped process resumes it.
 #'
-#' @param scm A `hyperion_nonmem_scm` object from [read_scm()], or the path
-#'   to the SCM config (`<stem>scm.toml`).
+#' @param scm A `hyperion_nonmem_scm` object, or the path to the SCM config.
 #' @param num_rounds Number of rounds after which to pause. `NULL` uses the
 #'   config's `num_rounds`.
 #' @param partition SLURM partition for the model fits.
 #' @param driver_partition SLURM partition for the driver job.
 #' @param account SLURM account for the driver job and the model fits.
 #' @param max_concurrent Maximum number of fits running at once.
-#' @param shared_node Whether to run every fit on one whole node instead of
-#'   one SLURM job per fit. Default `FALSE`.
-#' @param overwrite Whether to discard the SCM process already in the output
-#'   directory and start fresh. Default `FALSE`.
+#' @param shared_node Whether to run every fit on one whole node. Default
+#'   `FALSE`.
+#' @param overwrite Whether to discard the existing SCM process and start
+#'   over. Default `FALSE`.
 #' @param verbose Whether to include DEBUG logs in the driver's SLURM log.
 #'   Default `FALSE`.
-#' @param allow_version_mismatch Whether to submit even when the `pharos` on
+#' @param allow_version_mismatch Whether to submit when the `pharos` on
 #'   `PATH` is not the version hyperion expects. Default `FALSE`.
 #' @return `NULL`, after printing the driver's job id and log path.
 #' @export
@@ -393,9 +360,8 @@ check_scm <- function(scm, num_rounds = NULL) {
 #' @examples \dontrun{
 #' scm <- read_scm("model/nonmem/scm/run001scm.toml")
 #' check_scm(scm)
-#' submit_scm_to_slurm(scm, partition = "cpu")
 #' submit_scm_to_slurm(scm, num_rounds = 2)
-#' submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu32")
+#' submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu2mem4gb")
 #' }
 submit_scm_to_slurm <- function(
   scm,
@@ -501,12 +467,10 @@ without_slurm_env <- function(expr) {
 
 #' Stop an SCM process
 #'
-#' Stops the driver of an SCM process and cancels its fits that are still in
-#' the SLURM queue. The process is recorded as paused; submit its config
-#' again with [submit_scm_to_slurm()] to resume it.
+#' Stops the driver of an SCM process and cancels its queued fits. Submit the
+#' config again with [submit_scm_to_slurm()] to resume.
 #'
-#' @param scm A `hyperion_nonmem_scm` object from [read_scm()], or the path
-#'   to the SCM config (`<stem>scm.toml`).
+#' @param scm A `hyperion_nonmem_scm` object, or the path to the SCM config.
 #' @return `NULL`, after printing what was stopped and cancelled.
 #' @export
 #'
@@ -542,25 +506,12 @@ stop_scm <- function(scm) {
 
 #' Get the status of an SCM process
 #'
-#' Reads where an SCM process stands now: the process facts; the base,
-#' forward and final models fitted so far; each decided
-#' round with its decision and a table of its candidates; the open round
-#' fit by fit (its SLURM job, how long it has run, and the latest iteration
-#' and OFV from its `.ext` file); and the state of the driver (running,
-#' exited, or gone while the process is still recorded as running, with its
-#' log). It holds what `pharos nonmem scm status` shows.
+#' Reads where an SCM process stands now: the models fitted so far, each
+#' decided round, the open round fit by fit, and the state of the driver.
 #'
-#' @param scm A `hyperion_nonmem_scm` object from [read_scm()], or the path
-#'   to the SCM config (`<stem>scm.toml`).
-#'
-#' @return A `hyperion_nonmem_scm_status` S3 object (also of class
-#'   `hyperion_nonmem_scm_record`): the process record (`status`, `phase`,
-#'   `candidates`, `retained`, `rounds`, `totals`, `models_running`, ...) as
-#'   pharos writes it to `scm_summary.json`, plus a `driver` element, with
-#'   attributes `text` (the status as rendered by pharos), `out_dir` and
-#'   `project_root`. Every path in the record is relative to `out_dir`. An
-#'   unreadable `scm_driver.json` raises a warning, and the driver is
-#'   treated as never started.
+#' @param scm A `hyperion_nonmem_scm` object, or the path to the SCM config.
+#' @return A `hyperion_nonmem_scm_status` S3 object holding the process
+#'   record.
 #' @export
 #'
 #' @examples \dontrun{

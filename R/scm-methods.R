@@ -198,15 +198,8 @@ print_scm_alert <- function(alert) {
 
 #' Print method for SCM records
 #'
-#' Prints an SCM plan, status or summary in the same layout as a model
-#' summary: the process facts under a title, followed by sections with
-#' tables. A summary and a status show the base, forward and final
-#' models, then each round with its decision and its candidates.
-#' The candidate a round added or dropped is shown in green and an unusable
-#' fit in red. A status also shows its open round fit by fit and ends with
-#' the state of the driver. A plan shows its candidate effects, the process
-#' already in its output directory, its warnings, and whether that process
-#' can resume under it. Rounds are separated by a blank line.
+#' Prints an SCM plan, status or summary as facts and tables, in the same
+#' layout as a model summary.
 #'
 #' @param x A hyperion_nonmem_scm_plan, hyperion_nonmem_scm_status or
 #'   hyperion_nonmem_scm_summary object
@@ -370,24 +363,16 @@ str.hyperion_nonmem_scm_record <- function(object, ...) {
 
 #' Summary method for hyperion_nonmem_scm objects
 #'
-#' Summarizes the results of an SCM process. The summary prints the process
-#' facts with the path the covariates took; the base, forward and
-#' final models; and each round with its decision, its
-#' reference, and a table of its candidates showing their OFV, dOFV against
-#' the reference, p-value, and which candidate the round added or dropped.
+#' Summarizes the results of an SCM process: the path the covariates took,
+#' the base, forward and final models, and each round with its candidates.
 #'
 #' @param object A hyperion_nonmem_scm object
 #' @param round Round to show. Default `NULL` shows every round.
 #' @param candidate Candidate to show. Default `NULL` shows every candidate.
-#' @param long,timing,files Logical, if TRUE adds the corresponding detail to
-#'   the printed summary: each candidate's estimate, degrees of freedom and
-#'   attempts; the time the fits took; the files each run produced. Default
-#'   is FALSE.
+#' @param long,timing,files Logical, if TRUE adds estimates and attempts,
+#'   fit times, or run files to the printed summary. Default is FALSE.
 #' @param ... Additional arguments (currently unused)
-#' @return A `hyperion_nonmem_scm_summary` S3 object (also of class
-#'   `hyperion_nonmem_scm_record`) with attributes `text` (the summary as
-#'   rendered by pharos), `view` (the arguments above, which its print
-#'   method follows), `out_dir` and `project_root`.
+#' @return A `hyperion_nonmem_scm_summary` S3 object
 #' @exportS3Method base::summary hyperion_nonmem_scm
 #'
 #' @examples \dontrun{

@@ -18,37 +18,31 @@ update_scm_settings(
 )
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), as returned by
-\code{\link[=init_scm]{init_scm()}}.}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
 
 \item{direction}{Phases to run: \code{"forward"}, \code{"backward"}, or both.}
 
-\item{forward_alpha, backward_alpha}{P-value threshold for adding a
-covariate in forward selection, and for keeping one in backward
-elimination.}
+\item{forward_alpha, backward_alpha}{P-value thresholds for forward
+selection and backward elimination.}
 
 \item{max_retries}{Number of retries for a failed fit.}
 
-\item{retry_jitter}{Fraction by which a retry perturbs the estimates it
-starts from.}
+\item{retry_jitter}{Fraction by which a retry jitters its estimates.}
 
 \item{num_rounds}{Number of rounds after which to pause. \code{0} runs all
 rounds.}
 
 \item{cov_step}{Whether the generated models run \verb{$COVARIANCE}.}
 
-\item{forward_final_cov_step, final_cov_step}{Whether the
-forward model and the final model are re-fitted with
-\verb{$COVARIANCE} on.}
+\item{forward_final_cov_step, final_cov_step}{Whether the forward model and
+the final model are re-fitted with \verb{$COVARIANCE} on.}
 }
 \value{
-Invisibly returns the path to the SCM config.
+The path to the SCM config (invisible).
 }
 \description{
-Writes the given settings into the SCM config (\verb{<stem>scm.toml}) and
-leaves the other settings unchanged. Edits are written to the file; use
-\code{\link[=read_scm]{read_scm()}} to read the updated config. Candidate effects are edited
-with \code{\link[=add_scm_effect]{add_scm_effect()}}, \code{\link[=update_scm_effect]{update_scm_effect()}} and \code{\link[=remove_scm_effect]{remove_scm_effect()}}.
+Overwrites the given settings in the SCM config and leaves the others
+unchanged.
 }
 \examples{
 \dontrun{

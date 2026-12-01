@@ -7,32 +7,21 @@
 get_scm_model(scm, round, candidate = NULL)
 }
 \arguments{
-\item{scm}{A \code{hyperion_nonmem_scm} object from \code{\link[=read_scm]{read_scm()}}, or the path
-to the SCM config (\verb{<stem>scm.toml}).}
+\item{scm}{A \code{hyperion_nonmem_scm} object, or the path to the SCM config.}
 
-\item{round}{Fit to get. One of: a selection round by name
-(\code{"forward_round1"}, \code{"backward_round2"}) or by number (\code{2},
-\code{"round 2"}), as \code{summary()} accepts it; \code{"reference"} for the reference
-fit the forward or backward phase started from; \code{"forward_final"} for
-the re-fit of the forward model; or \code{"final"} for the
-final model.}
+\item{round}{Fit to get: a selection round by name (\code{"forward_round1"})
+or number, \code{"reference"}, \code{"forward_final"}, or \code{"final"}.}
 
-\item{candidate}{In a selection round, the effect whose fit to get: the
-effect tested in a forward round, or held out in a backward round.
-\code{NULL} (the default) returns the round's selected candidate, the model
-that was added or dropped. Ignored for \code{"reference"}, \code{"forward_final"}
-and \code{"final"}.}
+\item{candidate}{Effect whose fit to get in a selection round. Default
+\code{NULL} returns the round's selected candidate.}
 }
 \value{
-A \code{hyperion_nonmem_model} object for the attempt that counted. If
-the fit was retried, this is the retry that succeeded.
+A \code{hyperion_nonmem_model} object. If the fit was retried, this is
+the retry that succeeded.
 }
 \description{
-Reads one of the models fitted by an SCM process, selected by the round
-it belongs to. The result is the same \code{hyperion_nonmem_model} object
-that \code{\link[=read_model]{read_model()}} returns for any run, so \code{summary()} and the parameter
-functions work on it. The model is located from the process record (see
-\code{\link[=summary]{summary()}}), so a round is available as soon as pharos has recorded it.
+Reads one of the models fitted by an SCM process as a
+\code{hyperion_nonmem_model} object, selected by round.
 }
 \examples{
 \dontrun{

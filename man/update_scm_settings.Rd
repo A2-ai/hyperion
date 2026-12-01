@@ -18,7 +18,8 @@ update_scm_settings(
 )
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), or an object from
+\code{\link[=read_scm]{read_scm()}}.}
 
 \item{direction}{Phases to run: \code{"forward"}, \code{"backward"}, or both.}
 
@@ -38,11 +39,12 @@ rounds.}
 the final model are re-fitted with \verb{$COVARIANCE} on.}
 }
 \value{
-The path to the SCM config (invisible).
+Invisibly returns a file reference for object input, or the config
+path for path input.
 }
 \description{
 Overwrites the given settings in the SCM config and leaves the others
-unchanged.
+unchanged. Changes are saved immediately for both path and object inputs.
 }
 \examples{
 \dontrun{

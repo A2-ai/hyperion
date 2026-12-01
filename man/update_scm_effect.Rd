@@ -15,7 +15,8 @@ update_scm_effect(
 )
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), or an object from
+\code{\link[=read_scm]{read_scm()}}.}
 
 \item{name}{Effect to update: its name, or an \code{\link[=ScmEffect]{ScmEffect()}} that replaces
 it entirely.}
@@ -24,11 +25,13 @@ it entirely.}
 See \code{\link[=ScmEffect]{ScmEffect()}}.}
 }
 \value{
-The path to the SCM config (invisible).
+Invisibly returns a file reference for object input, or the config
+path for path input.
 }
 \description{
 Replaces the given settings on the named effect and leaves its other
-settings unchanged.
+settings unchanged. Changes are saved immediately for both path and
+object inputs.
 }
 \examples{
 \dontrun{

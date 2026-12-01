@@ -48,7 +48,8 @@ mod
 ## Initialize and read a config
 
 `init_scm()` writes the config, `<stem>scm.toml`, and returns its path.
-`read_scm()` reads the config as an object.
+`read_scm()` creates a reference to the config file. Printing it or accessing
+its fields reads the current saved values. Assignments save immediately.
 
 ```{r init}
 dir.create("scm-demo")
@@ -74,13 +75,16 @@ scm
 ## Add, update, and remove effects
 
 `add_scm_effect()`, `update_scm_effect()`, and `remove_scm_effect()` edit the
-candidate effects in the config file. Use `read_scm()` to read the edits back.
+candidate effects in the config file. They accept a path or an SCM object;
+changes are saved immediately, and existing references see them without
+reassignment or rereading.
 
 ```{r effects}
-add_scm_effect(config, "CRCL_CL", initial = 0.5)
-update_scm_effect(config, "WT_V", upper = 10)
-remove_scm_effect(config, ScmEffect("WT_CL"))
-read_scm(config)$covariates$effects
+scm |>
+  add_scm_effect("CRCL_CL", initial = 0.5) |>
+  update_scm_effect("WT_V", upper = 10) |>
+  remove_scm_effect("WT_CL")
+scm$covariates$effects
 ```
 
 ## Update settings
@@ -89,10 +93,17 @@ read_scm(config)$covariates$effects
 unchanged.
 
 ```{r settings}
-update_scm_settings(config, forward_alpha = 0.01, num_rounds = 2)
-scm <- read_scm(config)
+scm$forward_alpha <- 0.01
+update_scm_settings(scm, num_rounds = 2)
 scm
 ```
+
+Use `as.list(scm)` to take a detached snapshot. Changing that list or an
+extracted effect does not write to the file; assigning back through `scm`
+does, including nested assignments such as
+`scm$covariates$effects[[1]]@initial <- 0.5`. File writes validate the changed
+settings and effect definitions; `check_scm()` checks the complete plan
+against the model before submission.
 
 ## Check the plan
 

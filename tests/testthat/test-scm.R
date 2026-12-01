@@ -1,7 +1,7 @@
 test_that("read_scm() reads the config into a hyperion_nonmem_scm object", {
   scm <- read_scm(scm_fixture("scm", "1001scm.toml"))
   expect_s3_class(scm, "hyperion_nonmem_scm")
-  expect_equal(attr(scm, "config_source"), "scm/scm/1001scm.toml")
+  expect_equal(attr(scm, "config_source"), normalizePath(scm_fixture("scm", "1001scm.toml")))
   expect_equal(attr(scm, "filename"), "1001")
   expect_equal(scm$model, "scm/1001.mod")
   expect_equal(scm$direction, c("forward", "backward"))
@@ -97,7 +97,7 @@ test_that("add_scm_effect() appends validated effects to the config", {
     add_scm_effect(p$config, ScmEffect("AGE_CL", fixed = 0))
   })
   scm <- read_scm(p$config)
-  expect_equal(attr(scm, "config_source"), "model/scm/1001scm.toml")
+  expect_equal(attr(scm, "config_source"), normalizePath(p$config))
   expect_equal(
     scm$covariates$effects,
     list(
@@ -122,7 +122,6 @@ test_that("add_scm_effect() appends validated effects to the config", {
   expect_error(add_scm_effect(p$config, c("SEX_CL", "SEX_V"), initial = 1), "a single effect")
   expect_error(add_scm_effect(p$config, ScmEffect("SEX_CL"), initial = 1), "not both")
   expect_error(add_scm_effect(p$config, 42), "effect name or an ScmEffect")
-  expect_error(add_scm_effect(scm, "SEX_CL"), "not the object")
   expect_error(add_scm_effect(list(), "SEX_CL"), "SCM config")
   expect_equal(readLines(p$config), written)
 })
@@ -143,7 +142,6 @@ test_that("remove_scm_effect() drops effects by name", {
   suppressMessages(remove_scm_effect(p$config, "WT_CL"))
   expect_length(read_scm(p$config)$covariates$effects, 0)
   expect_error(remove_scm_effect(p$config, "WT_CL"), "The config has no effects")
-  expect_error(remove_scm_effect(p$scm, "WT_CL"), "not the object")
   expect_error(remove_scm_effect("not an scm", "WT_CL"), "SCM config")
 })
 
@@ -167,7 +165,6 @@ test_that("update_scm_effect() replaces the settings given on an effect", {
   expect_error(update_scm_effect(p$config, ScmEffect("WT_V"), initial = 1), "not both")
   expect_error(update_scm_effect(p$config, c("WT_CL", "WT_V")), "effect name or an ScmEffect")
   expect_error(update_scm_effect(p$config, "WT_CL", lower = 1, upper = 0), "@lower must be below @upper")
-  expect_error(update_scm_effect(p$scm, "WT_CL", initial = 1), "not the object")
   expect_error(update_scm_effect("not an scm", "WT_CL"), "SCM config")
 })
 
@@ -206,7 +203,6 @@ test_that("update_scm_settings() writes the settings given and keeps the others"
   expect_error(update_scm_settings(p$config, forward_alpha = "0.05"), "`forward_alpha` must be a single number")
   expect_error(update_scm_settings(p$config, max_retries = 1.5), "`max_retries` must be a single whole number")
   expect_error(update_scm_settings(p$config, cov_step = NA), "`cov_step` must be TRUE or FALSE")
-  expect_error(update_scm_settings(scm, cov_step = TRUE), "not the object")
   expect_error(update_scm_settings(p$model, cov_step = TRUE), "SCM config")
 })
 
@@ -216,7 +212,7 @@ test_that("init_scm() writes the starter config and returns its path", {
   expect_equal(normalizePath(config), normalizePath(p$config))
   scm <- read_scm(config)
   expect_s3_class(scm, "hyperion_nonmem_scm")
-  expect_equal(attr(scm, "config_source"), "model/scm/1001scm.toml")
+  expect_equal(attr(scm, "config_source"), normalizePath(p$config))
   expect_equal(scm$model, "model/1001.mod")
   expect_length(scm$covariates$effects, 0)
   expect_true(file.exists(p$config))

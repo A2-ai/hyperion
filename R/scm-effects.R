@@ -207,9 +207,43 @@ scm_effect_row <- function(effect) {
 #' @keywords internal
 #' @noRd
 covariates_as_rows <- function(cov) {
+  if (
+    !is.list(cov) ||
+      length(names(cov)) != length(cov) ||
+      anyNA(names(cov)) ||
+      anyDuplicated(names(cov)) ||
+      any(!names(cov) %in% c("effects", "fixed", "continuous", "categorical"))
+  ) {
+    rlang::abort(
+      "`covariates` must be a list with effects, fixed, continuous or categorical fields"
+    )
+  }
+  if (!is.null(cov$fixed)) {
+    ScmEffect("defaults", fixed = cov$fixed)
+  }
+  for (type in c("continuous", "categorical")) {
+    defaults <- cov[[type]]
+    if (is.null(defaults)) {
+      next
+    }
+    if (
+      !is.list(defaults) ||
+        length(names(defaults)) != length(defaults) ||
+        anyNA(names(defaults)) ||
+        anyDuplicated(names(defaults)) ||
+        any(!names(defaults) %in% "initial")
+    ) {
+      rlang::abort(paste0(
+        "`covariates$",
+        type,
+        "` must be a list with an optional initial value"
+      ))
+    }
+    ScmEffect("defaults", initial = defaults$initial)
+  }
   cov <- normalize_covariates(cov)
   cov$effects <- lapply(cov$effects, scm_effect_row)
-  cov
+  cov[!vapply(cov, is.null, logical(1))]
 }
 
 #' Collect the effect settings passed to an SCM editing function
@@ -245,13 +279,17 @@ scm_available_effects <- function(current) {
 #' Add a candidate effect to an SCM config
 #'
 #' Appends an effect to the SCM config's `effects`.
+#' Changes are saved immediately. An object input returns a reference to the
+#' same file, so calls can be piped without refreshing the original object.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`).
+#' @param path Path to the SCM config (`<stem>scm.toml`), or an object from
+#'   [read_scm()].
 #' @param name Effect to add: the name of its `$THETA` comment in the model,
 #'   a vector of names, or an [ScmEffect()].
 #' @param type,initial,fixed,lower,upper Optional settings for the effect.
 #'   See [ScmEffect()].
-#' @return The path to the SCM config (invisible).
+#' @return Invisibly returns a file reference for object input, or the config
+#'   path for path input.
 #' @seealso [update_scm_effect()], [remove_scm_effect()]
 #' @export
 #'
@@ -260,6 +298,9 @@ scm_available_effects <- function(current) {
 #' add_scm_effect(config, "AGE_CL")
 #' add_scm_effect(config, "SEX_V", type = "categorical", lower = 0, upper = 5)
 #' read_scm(config)
+#' scm <- read_scm(config)
+#' scm |> add_scm_effect("WT_CL") |> update_scm_effect("WT_CL", initial = 0.5)
+#' scm # reads the saved changes without reassignment
 #' }
 add_scm_effect <- function(
   path,
@@ -270,6 +311,7 @@ add_scm_effect <- function(
   lower = NULL,
   upper = NULL
 ) {
+  input <- path
   scm <- read_scm(check_scm_edit_path(path))
   settings <- scm_effect_settings(type, initial, fixed, lower, upper)
   if (S7::S7_inherits(name, ScmEffect)) {
@@ -306,18 +348,20 @@ add_scm_effect <- function(
     paste0("Added ", paste(scm_effect_names(new), collapse = ", ")),
     path
   )
-  invisible(path)
+  scm_edit_result(input, path)
 }
 
 #' Update a candidate effect in an SCM config
 #'
 #' Replaces the given settings on the named effect and leaves its other
-#' settings unchanged.
+#' settings unchanged. Changes are saved immediately for both path and
+#' object inputs.
 #'
 #' @inheritParams add_scm_effect
 #' @param name Effect to update: its name, or an [ScmEffect()] that replaces
 #'   it entirely.
-#' @return The path to the SCM config (invisible).
+#' @return Invisibly returns a file reference for object input, or the config
+#'   path for path input.
 #' @seealso [add_scm_effect()], [remove_scm_effect()]
 #' @export
 #'
@@ -336,6 +380,7 @@ update_scm_effect <- function(
   lower = NULL,
   upper = NULL
 ) {
+  input <- path
   scm <- read_scm(check_scm_edit_path(path))
   settings <- scm_effect_settings(type, initial, fixed, lower, upper)
   effects <- scm$covariates$effects
@@ -370,16 +415,18 @@ update_scm_effect <- function(
   effects[[i]] <- new
   path <- write_scm_effects(scm, effects)
   scm_edit_note(paste0("Updated ", name), path)
-  invisible(path)
+  scm_edit_result(input, path)
 }
 
 #' Remove a candidate effect from an SCM config
 #'
-#' Removes effects from the SCM config's `effects` by name.
+#' Removes effects from the SCM config's `effects` by name and saves
+#' immediately for both path and object inputs.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`).
+#' @inheritParams add_scm_effect
 #' @param name Name(s) of the effects to remove.
-#' @return The path to the SCM config (invisible).
+#' @return Invisibly returns a file reference for object input, or the config
+#'   path for path input.
 #' @seealso [add_scm_effect()], [update_scm_effect()]
 #' @export
 #'
@@ -387,6 +434,7 @@ update_scm_effect <- function(
 #' remove_scm_effect("model/nonmem/scm/run001scm.toml", "WT_V")
 #' }
 remove_scm_effect <- function(path, name) {
+  input <- path
   scm <- read_scm(check_scm_edit_path(path))
   if (S7::S7_inherits(name, ScmEffect)) {
     name <- name@name
@@ -407,5 +455,5 @@ remove_scm_effect <- function(path, name) {
   }
   path <- write_scm_effects(scm, effects[!current %in% name])
   scm_edit_note(paste0("Removed ", paste(name, collapse = ", ")), path)
-  invisible(path)
+  scm_edit_result(input, path)
 }

@@ -17,11 +17,13 @@ SLURM_INHERITED_VARS <- c(
 
 #' Read an SCM config
 #'
-#' Returns a snapshot of the config. Assigning to the object does not save
-#' changes: it marks the object as edited. Functions that use its backing
-#' file warn when given an edited object and continue using the saved file.
-#' Use [update_scm_settings()] or the effect-editing functions to save
-#' changes, then call `read_scm()` again to get a fresh, unedited snapshot.
+#' Returns a reference to the config file. Printing, `$`, `[[` and `[` read
+#' the current file. Replacement assignments and the SCM editing functions
+#' validate and save changes immediately. Other references to the same file
+#' see those changes on their next access; no reread or reassignment is needed.
+#' `as.list()` returns a detached snapshot for inspection without file writes.
+#' Extracted values (such as `effects <- scm$covariates$effects`) are also
+#' detached; assign them back to `scm` to save edits made to those values.
 #'
 #' @param path Path to the SCM config (`<stem>scm.toml`).
 #' @return A `hyperion_nonmem_scm` S3 object. Candidate effects are under
@@ -33,12 +35,13 @@ SLURM_INHERITED_VARS <- c(
 #' }
 read_scm <- function(path) {
   check_scm_config_path(path, must_exist = TRUE)
-  x <- read_scm_toml_impl(path)
-  x$covariates <- normalize_covariates(x$covariates)
-  path <- normalizePath(path, mustWork = FALSE)
-  attr(x, "config_source") <- to_config_relative(path)
+  path <- normalizePath(path, mustWork = TRUE)
+  # Keep only the absolute path, so changing the working directory or project
+  # option cannot silently redirect an existing reference to another file.
+  read_scm_values(path)
+  x <- list()
+  attr(x, "config_source") <- path
   attr(x, "filename") <- sub(paste0(SCM_CONFIG_SUFFIX, "$"), "", basename(path))
-  attr(x, "edited") <- FALSE
   class(x) <- "hyperion_nonmem_scm"
   x
 }
@@ -74,8 +77,7 @@ check_scm_config_path <- function(path, must_exist = FALSE) {
 
 #' Validate the config path passed to an SCM editing function
 #'
-#' Editing functions take the config file, not the `hyperion_nonmem_scm`
-#' object, so that every edit is written to the file.
+#' Both config paths and file references write directly to the saved config.
 #'
 #' @param path Path to an existing SCM config (`<stem>scm.toml`)
 #' @return `path`, invisibly
@@ -83,12 +85,28 @@ check_scm_config_path <- function(path, must_exist = FALSE) {
 #' @noRd
 check_scm_edit_path <- function(path) {
   if (inherits(path, "hyperion_nonmem_scm")) {
-    rlang::abort(c(
-      "`path` must be the SCM config (<stem>scm.toml), not the object",
-      i = "Edits are written to the file. Use read_scm() to read them back."
-    ))
+    path <- from_config_relative(attr(path, "config_source"))
   }
   check_scm_config_path(path, must_exist = TRUE)
+}
+
+#' Read the saved values without creating another file reference
+#' @noRd
+read_scm_values <- function(path) {
+  path <- check_scm_edit_path(path)
+  values <- read_scm_toml_impl(path)
+  values$covariates <- normalize_covariates(values$covariates)
+  values
+}
+
+#' Preserve the input type of a pipeable editing function
+#' @noRd
+scm_edit_result <- function(input, path) {
+  if (inherits(input, "hyperion_nonmem_scm")) {
+    invisible(read_scm(path))
+  } else {
+    invisible(path)
+  }
 }
 
 #' Write items into an SCM config
@@ -99,11 +117,47 @@ check_scm_edit_path <- function(path) {
 #' @keywords internal
 #' @noRd
 write_scm_items <- function(scm, ...) {
-  path <- from_config_relative(attr(scm, "config_source"))
-  toml <- tomledit::insert_items(tomledit::read_toml(path), ...)
-  tomledit::write_toml(toml, path)
+  path <- check_scm_edit_path(scm)
+  items <- rlang::list2(...)
+  allowed <- c("model", "covariates", names(SCM_SETTING_FORMS))
+  if (is.null(names(items)) || any(!names(items) %in% allowed)) {
+    rlang::abort("SCM edits must name model, covariates or an SCM setting")
+  }
+  for (key in intersect(names(items), names(SCM_SETTING_FORMS))) {
+    if (!is.null(items[[key]])) items[[key]] <- scm_setting(key, items[[key]])
+  }
+  if ("covariates" %in% names(items) && !is.null(items$covariates)) {
+    items$covariates <- covariates_as_rows(items$covariates)
+  }
+  values <- read_scm_values(path)
+  values[names(items)] <- items
+  model <- values$model
+  if (
+    !is.character(model) || length(model) != 1 || is.na(model) || !nzchar(model)
+  ) {
+    rlang::abort("`model` must be a single non-empty path")
+  }
+  if (is.null(values$direction) || is.null(values$covariates)) {
+    rlang::abort(
+      "`direction` and `covariates` cannot be removed from an SCM config"
+    )
+  }
+  toml <- tomledit::read_toml(path)
+  removed <- names(items)[vapply(items, is.null, logical(1))]
+  if (length(removed)) {
+    toml <- tomledit::remove_items(toml, removed)
+  }
+  kept <- items[!vapply(items, is.null, logical(1))]
+  if (length(kept)) {
+    toml <- tomledit::insert_items(toml, !!!kept)
+  }
+  # Serialize and check a sibling temporary file before replacing the config.
+  # A failed validation or rename leaves the original file intact.
+  temp <- tempfile(".scm-", tmpdir = dirname(path), fileext = "scm.toml")
+  on.exit(unlink(temp), add = TRUE)
+  tomledit::write_toml(toml, temp)
   # tomledit writes a one-element `direction` as a string; pharos reads an array.
-  lines <- readLines(path)
+  lines <- readLines(temp)
   scalar <- grepl('^direction = "', lines)
   if (any(scalar)) {
     lines[scalar] <- sub(
@@ -111,7 +165,15 @@ write_scm_items <- function(scm, ...) {
       'direction = ["\\1"]',
       lines[scalar]
     )
-    writeLines(lines, path)
+    writeLines(lines, temp)
+  }
+  read_scm_values(temp)
+  if (file.access(path, 2) != 0) {
+    rlang::abort("SCM config is not writable")
+  }
+  Sys.chmod(temp, file.info(path)$mode)
+  if (!file.rename(temp, path)) {
+    rlang::abort("Could not replace the SCM config")
   }
   invisible(path)
 }
@@ -124,8 +186,9 @@ write_scm_items <- function(scm, ...) {
 #' @keywords internal
 #' @noRd
 write_scm_effects <- function(scm, effects) {
-  scm$covariates$effects <- effects
-  write_scm_items(scm, covariates = covariates_as_rows(scm$covariates))
+  covariates <- scm$covariates
+  covariates$effects <- effects
+  write_scm_items(scm, covariates = covariates)
 }
 
 #' Report what an SCM editing function wrote
@@ -168,15 +231,25 @@ scm_setting <- function(key, value) {
     max_retries = ,
     num_rounds = one &&
       is.numeric(value) &&
+      is.finite(value) &&
       value >= 0 &&
+      value <= .Machine$integer.max &&
       value == trunc(value),
     cov_step = ,
     forward_final_cov_step = ,
     final_cov_step = one && is.logical(value),
-    one && is.numeric(value)
+    one && is.numeric(value) && is.finite(value)
   )
   if (!ok) {
     rlang::abort(paste0("`", key, "` must be ", SCM_SETTING_FORMS[[key]]))
+  }
+  if (
+    key %in% c("forward_alpha", "backward_alpha") && !(value > 0 && value < 1)
+  ) {
+    rlang::abort(paste0("`", key, "` must be between 0 and 1 (exclusive)"))
+  }
+  if (key == "retry_jitter" && !(value >= 0 && value < 1)) {
+    rlang::abort("`retry_jitter` must be at least 0 and below 1")
   }
   if (key %in% c("max_retries", "num_rounds")) as.integer(value) else value
 }
@@ -184,9 +257,10 @@ scm_setting <- function(key, value) {
 #' Update the settings of an SCM config
 #'
 #' Overwrites the given settings in the SCM config and leaves the others
-#' unchanged.
+#' unchanged. Changes are saved immediately for both path and object inputs.
 #'
-#' @param path Path to the SCM config (`<stem>scm.toml`).
+#' @param path Path to the SCM config (`<stem>scm.toml`), or an object from
+#'   [read_scm()].
 #' @param direction Phases to run: `"forward"`, `"backward"`, or both.
 #' @param forward_alpha,backward_alpha P-value thresholds for forward
 #'   selection and backward elimination.
@@ -197,7 +271,8 @@ scm_setting <- function(key, value) {
 #' @param cov_step Whether the generated models run `$COVARIANCE`.
 #' @param forward_final_cov_step,final_cov_step Whether the forward model and
 #'   the final model are re-fitted with `$COVARIANCE` on.
-#' @return The path to the SCM config (invisible).
+#' @return Invisibly returns a file reference for object input, or the config
+#'   path for path input.
 #' @export
 #'
 #' @examples \dontrun{
@@ -218,6 +293,7 @@ update_scm_settings <- function(
   forward_final_cov_step = NULL,
   final_cov_step = NULL
 ) {
+  input <- path
   scm <- read_scm(check_scm_edit_path(path))
   given <- list(
     direction = direction,
@@ -239,7 +315,7 @@ update_scm_settings <- function(
   }
   path <- write_scm_items(scm, !!!given)
   scm_edit_note(paste0("Set ", paste(names(given), collapse = ", ")), path)
-  invisible(path)
+  scm_edit_result(input, path)
 }
 
 #' Initialize an SCM process for a model
@@ -338,7 +414,6 @@ warn_scm_effects_differ <- function(current, given) {
 #' check_scm(scm, num_rounds = 2)
 #' }
 check_scm <- function(scm, num_rounds = NULL) {
-  warn_scm_edited(scm)
   check_scm_impl(scm, num_rounds)
 }
 
@@ -394,7 +469,6 @@ submit_scm_to_slurm <- function(
     )
   }
   check_pharos_cli_version(allow_version_mismatch)
-  warn_scm_edited(scm)
   res <- without_slurm_env(submit_scm_to_slurm_impl(
     scm,
     num_rounds,
@@ -492,7 +566,6 @@ without_slurm_env <- function(expr) {
 #' stop_scm("model/nonmem/scm/run001scm.toml")
 #' }
 stop_scm <- function(scm) {
-  warn_scm_edited(scm)
   res <- stop_scm_impl(scm)
   cli::cli_h1("SCM Stop: {res$out_dir}")
   process <- if (isTRUE(res$was_alive)) {
@@ -535,7 +608,6 @@ stop_scm <- function(scm) {
 #' get_scm_status("model/nonmem/scm/run001scm.toml")
 #' }
 get_scm_status <- function(scm) {
-  warn_scm_edited(scm)
   res <- get_scm_status_impl(scm)
   for (w in res$warnings) {
     rlang::warn(w)

@@ -22,7 +22,6 @@
 #' get_scm_model(scm, "reference")
 #' }
 get_scm_model <- function(scm, round, candidate = NULL) {
-  warn_scm_edited(scm)
   record <- get_scm_summary(scm, NULL, NULL, FALSE, FALSE, FALSE)
   rel <- scm_model_in_record(record, round, candidate)
   read_model(file.path(attr(record, "out_dir"), rel))

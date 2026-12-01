@@ -1,5 +1,11 @@
 test_that("print.hyperion_nonmem_scm shows the config", {
-  scm <- read_scm(scm_fixture("scm", "1001scm.toml"))
+  root <- withr::local_tempdir()
+  file.copy(system.file("pharos.toml", package = "hyperion"), root)
+  dir.create(file.path(root, "scm", "scm"), recursive = TRUE)
+  config <- file.path(root, "scm", "scm", "1001scm.toml")
+  file.copy(scm_fixture("scm", "1001scm.toml"), config)
+  withr::local_options(hyperion.config_dir = root)
+  scm <- read_scm(config)
   scm$covariates$effects[[3]] <- list(name = "WT_V", type = "categorical", initial = 1, lower = 0, upper = 5)
   expect_snapshot(print(scm))
   scm$covariates$effects <- list()

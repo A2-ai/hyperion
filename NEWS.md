@@ -10,10 +10,14 @@
 
 - Stepwise covariate modeling (SCM) suite for covariate analysis.
   `init_scm()` writes `<stem>scm.toml` and allows users to fill in covariates. 
-  `read_scm()` reads the `<stem>scm.toml` similarly to how `read_model()` reads a model file.
+  `read_scm()` returns a live reference to the config: field access and printing
+  read current values, while replacement assignments save immediately.
+  `as.list(scm)` returns a detached snapshot.
 - `update_scm_settings()` edits the settings of an SCM config in place, and
   `add_scm_effect()`, `update_scm_effect()` and `remove_scm_effect()` give the
   ability to update covariates, their types, initial estimates, and bounds.
+  These helpers accept config paths or SCM objects and can be piped; every
+  edit saves to the file without requiring reassignment or a separate write.
 - `check_scm()` shows the planned process for an existing config file.
 - `submit_scm_to_slurm()` starts or resumes the process as a SLURM driver job and `stop_scm()` pauses it.
 - `get_scm_status()` and `summary()` return the process record.

@@ -1,45 +1,107 @@
+#' @exportS3Method base::`$` hyperion_nonmem_scm
+#' @noRd
+`$.hyperion_nonmem_scm` <- function(x, name) {
+  read_scm_values(x)[[name]]
+}
+
+#' @exportS3Method base::`[[` hyperion_nonmem_scm
+#' @noRd
+`[[.hyperion_nonmem_scm` <- function(x, ...) {
+  read_scm_values(x)[[...]]
+}
+
+#' @exportS3Method base::`[` hyperion_nonmem_scm
+#' @noRd
+`[.hyperion_nonmem_scm` <- function(x, ...) {
+  read_scm_values(x)[...]
+}
+
+#' Apply a replacement to current values and save only changed top-level keys
+#' @noRd
+replace_scm_values <- function(x, replace) {
+  before <- read_scm_values(x)
+  after <- replace(before)
+  if (
+    is.null(names(after)) ||
+      anyNA(names(after)) ||
+      any(!nzchar(names(after))) ||
+      anyDuplicated(names(after))
+  ) {
+    rlang::abort("SCM config fields must have unique, non-empty names")
+  }
+  keys <- union(names(before), names(after))
+  changed <- keys[
+    !vapply(
+      keys,
+      function(key) identical(before[[key]], after[[key]]),
+      logical(1)
+    )
+  ]
+  if (length(changed)) {
+    items <- stats::setNames(
+      lapply(changed, function(key) after[[key]]),
+      changed
+    )
+    write_scm_items(x, !!!items)
+  }
+  x
+}
+
 #' @exportS3Method base::`$<-` hyperion_nonmem_scm
 #' @noRd
 `$<-.hyperion_nonmem_scm` <- function(x, name, value) {
-  x <- NextMethod()
-  attr(x, "edited") <- TRUE
-  x
+  replace_scm_values(x, function(values) {
+    values[[name]] <- value
+    values
+  })
 }
 
 #' @exportS3Method base::`[[<-` hyperion_nonmem_scm
 #' @noRd
 `[[<-.hyperion_nonmem_scm` <- function(x, ..., value) {
-  x <- NextMethod()
-  attr(x, "edited") <- TRUE
-  x
+  replace_scm_values(x, function(values) {
+    values[[...]] <- value
+    values
+  })
 }
 
 #' @exportS3Method base::`[<-` hyperion_nonmem_scm
 #' @noRd
 `[<-.hyperion_nonmem_scm` <- function(x, ..., value) {
-  x <- NextMethod()
-  attr(x, "edited") <- TRUE
-  x
+  replace_scm_values(x, function(values) {
+    values[...] <- value
+    values
+  })
 }
 
-#' Warn before using the backing file of an edited SCM snapshot
+#' @exportS3Method base::names hyperion_nonmem_scm
 #' @noRd
-warn_scm_edited <- function(scm) {
-  if (inherits(scm, "hyperion_nonmem_scm") && isTRUE(attr(scm, "edited"))) {
-    rlang::warn(
-      c(
-        "This SCM object has been modified in memory; its changes are not saved.",
-        i = "This operation uses the backing file, not the edited values.",
-        i = "Use update_scm_settings() or the SCM effect-editing functions to save changes, then read_scm() to refresh the object."
-      ),
-      class = "hyperion_scm_edited"
-    )
-  }
-  invisible(NULL)
+names.hyperion_nonmem_scm <- function(x) names(read_scm_values(x))
+
+#' @exportS3Method base::length hyperion_nonmem_scm
+#' @noRd
+length.hyperion_nonmem_scm <- function(x) length(read_scm_values(x))
+
+#' @exportS3Method base::as.list hyperion_nonmem_scm
+#' @noRd
+as.list.hyperion_nonmem_scm <- function(x, ...) read_scm_values(x)
+
+#' @exportS3Method utils::str hyperion_nonmem_scm
+#' @noRd
+str.hyperion_nonmem_scm <- function(object, ...) {
+  utils::str(read_scm_values(object), ...)
 }
 
 #' @noRd
 build_scm_display_parts <- function(x) {
+  # One consistent read per rendering, rather than one file read per field.
+  if (inherits(x, "hyperion_nonmem_scm")) {
+    source <- attr(x, "config_source")
+    filename <- attr(x, "filename")
+    x <- read_scm_values(x)
+    attr(x, "config_source") <- to_config_relative(source)
+    attr(x, "filename") <- filename
+  }
   effects <- normalize_effects(x$covariates$effects)
   effects_df <- NULL
   if (length(effects)) {
@@ -429,7 +491,6 @@ summary.hyperion_nonmem_scm <- function(
   files = FALSE,
   ...
 ) {
-  warn_scm_edited(object)
   res <- get_scm_summary(object, round, candidate, long, timing, files)
   attr(res, "view") <- list(
     round = round,

@@ -15,7 +15,8 @@ add_scm_effect(
 )
 }
 \arguments{
-\item{path}{Path to the SCM config (\verb{<stem>scm.toml}).}
+\item{path}{Path to the SCM config (\verb{<stem>scm.toml}), or an object from
+\code{\link[=read_scm]{read_scm()}}.}
 
 \item{name}{Effect to add: the name of its \verb{$THETA} comment in the model,
 a vector of names, or an \code{\link[=ScmEffect]{ScmEffect()}}.}
@@ -24,10 +25,13 @@ a vector of names, or an \code{\link[=ScmEffect]{ScmEffect()}}.}
 See \code{\link[=ScmEffect]{ScmEffect()}}.}
 }
 \value{
-The path to the SCM config (invisible).
+Invisibly returns a file reference for object input, or the config
+path for path input.
 }
 \description{
 Appends an effect to the SCM config's \code{effects}.
+Changes are saved immediately. An object input returns a reference to the
+same file, so calls can be piped without refreshing the original object.
 }
 \examples{
 \dontrun{
@@ -35,6 +39,9 @@ config <- "model/nonmem/scm/run001scm.toml"
 add_scm_effect(config, "AGE_CL")
 add_scm_effect(config, "SEX_V", type = "categorical", lower = 0, upper = 5)
 read_scm(config)
+scm <- read_scm(config)
+scm |> add_scm_effect("WT_CL") |> update_scm_effect("WT_CL", initial = 0.5)
+scm # reads the saved changes without reassignment
 }
 }
 \seealso{

@@ -19,7 +19,6 @@
 #'   make_summary_table()
 #' }
 get_scm_lineage <- function(scm) {
-  warn_scm_edited(scm)
   record <- get_scm_summary(scm, NULL, NULL, FALSE, FALSE, FALSE)
   nodes <- scm_lineage_nodes(record)
   if (length(nodes) == 0) {

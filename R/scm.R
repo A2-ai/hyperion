@@ -362,13 +362,18 @@ check_scm <- function(scm, num_rounds = NULL) {
 #'   Default `FALSE`.
 #' @param allow_version_mismatch Whether to submit when the `pharos` on
 #'   `PATH` is not the version hyperion expects. Default `FALSE`.
-#' @return `NULL`, after printing the driver's job id and log path.
+#' @return Invisibly returns a list with `job_id`, `job_name`, `log` (the
+#'   log path), `config` (the SCM config path), `warnings` and
+#'   `discard_note` (`NULL` when no existing process was discarded).
+#'   The driver's job id and log path are also printed.
 #' @export
 #'
 #' @examples \dontrun{
 #' scm <- read_scm("model/nonmem/scm/run001scm.toml")
 #' check_scm(scm)
-#' submit_scm_to_slurm(scm, num_rounds = 2)
+#' job <- submit_scm_to_slurm(scm, num_rounds = 2)
+#' job$job_id
+#' job$log
 #' submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu2mem4gb")
 #' }
 submit_scm_to_slurm <- function(
@@ -415,7 +420,7 @@ submit_scm_to_slurm <- function(
   cli::cli_text(
     "Follow it with {.code get_scm_status(\"{res$config}\")}; stop it with {.code stop_scm(\"{res$config}\")}."
   )
-  NULL
+  invisible(res)
 }
 
 #' Check the pharos CLI on PATH against the version hyperion expects

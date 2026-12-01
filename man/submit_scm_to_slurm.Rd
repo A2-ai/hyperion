@@ -44,7 +44,10 @@ Default \code{FALSE}.}
 \code{PATH} is not the version hyperion expects. Default \code{FALSE}.}
 }
 \value{
-\code{NULL}, after printing the driver's job id and log path.
+Invisibly returns a list with \code{job_id}, \code{job_name}, \code{log} (the
+log path), \code{config} (the SCM config path), \code{warnings} and
+\code{discard_note} (\code{NULL} when no existing process was discarded).
+The driver's job id and log path are also printed.
 }
 \description{
 Queues the SCM driver as a SLURM job, which submits the model fits and
@@ -54,7 +57,9 @@ waits for them. Submitting a paused or stopped process resumes it.
 \dontrun{
 scm <- read_scm("model/nonmem/scm/run001scm.toml")
 check_scm(scm)
-submit_scm_to_slurm(scm, num_rounds = 2)
+job <- submit_scm_to_slurm(scm, num_rounds = 2)
+job$job_id
+job$log
 submit_scm_to_slurm(scm, shared_node = TRUE, partition = "cpu2mem4gb")
 }
 }

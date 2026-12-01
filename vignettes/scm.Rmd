@@ -32,53 +32,33 @@ knitr::opts_knit$set(root.dir = vignette_root)
 library(hyperion)
 ```
 
-hyperion drives pharos' stepwise covariate modeling (SCM) from R. An SCM
-process starts from an **initial model** whose `$THETA` records already declare
-every covariate effect to be tested, runs forward selection (each round fits
-one model per untested candidate and adds the best significant one) and
-backward elimination (each round refits with one retained effect fixed and
-drops the least significant), and writes a final model with exactly
-the retained effects. Scoring is a likelihood-ratio test on the change in OFV.
-Every fit runs on SLURM; a one-CPU driver job submits and waits for them.
+# Initial model
 
-The pieces mirror the model workflow: `read_scm()` reads the process's config
-the way `read_model()` reads a model, `check_scm()` mirrors `check_model()`,
-`summary()` works on the object, and `submit_scm_to_slurm()` sits beside
-`submit_model_to_slurm()`.
-
-# The initial model
-
-Each candidate effect is a `$THETA`, conventionally `(0 FIX)` so it is switched
-off, named by its comment. The name is what the project's comment dialect
-(`[nonmem.comments] type` in `pharos.toml`) parses as the theta's name, so
-`; WT_CL (cov)` names `WT_CL` under both dialects. Those names are what the
-config refers to.
+An SCM process starts from a model whose `$THETA` records already declare
+every covariate effect to be tested. Each candidate is fixed to 0 and named by
+its comment.
 
 ```{r model, results='asis'}
-mod <- read_model("scm/1001.mod")
+mod <- read_model(file.path("scm", "1001.mod"))
 mod
 ```
 
-# Setting up the process
+# SCM config
 
-`init_scm()` writes the config, `<stem>scm.toml`, beside the process's own
-directory (`scm/<stem>/` next to the model by default) and returns its path.
-`effects` names the candidates; an effect that needs more than its name is
-given as a row. The other options are set in the file, where pharos'
-comments explain each one. A config that is already there is reported and
-its path returned as it is, so the call reads the same the first time a
-document runs and every time after; `overwrite = TRUE` replaces it.
-`read_scm()` reads the file as an object.
+## Initialize and read a config
+
+`init_scm()` writes the config, `<stem>scm.toml`, and returns its path.
+`read_scm()` reads the config as an object.
 
 ```{r init}
 dir.create("scm-demo")
 file.copy(
-  c("scm/1001.mod", "scm/data.csv"),
+  c(file.path("scm", "1001.mod"), file.path("scm", "data.csv")),
   "scm-demo"
 )
 
 config <- init_scm(
-  "scm-demo/1001.mod",
+  file.path("scm-demo", "1001.mod"),
   effects = list(
     "WT_CL",
     list(name = "WT_V", type = "categorical", initial = 1, lower = 0, upper = 5)
@@ -91,11 +71,10 @@ scm <- read_scm(config)
 scm
 ```
 
-The effects are `ScmEffect()` objects, held under `scm$covariates$effects`.
-`add_scm_effect()`, `update_scm_effect()` and `remove_scm_effect()` change
-them in the file: each takes the config path, and an effect as its name with
-the settings, or as an `ScmEffect()`, and returns the path. The edits go to
-the file, never to an object, so `read_scm()` reads them back.
+## Add, update, and remove effects
+
+`add_scm_effect()`, `update_scm_effect()`, and `remove_scm_effect()` edit the
+candidate effects in the config file. Use `read_scm()` to read the edits back.
 
 ```{r effects}
 add_scm_effect(config, "CRCL_CL", initial = 0.5)
@@ -104,9 +83,10 @@ remove_scm_effect(config, ScmEffect("WT_CL"))
 read_scm(config)$covariates$effects
 ```
 
-`update_scm_settings()` writes the settings it is given, `direction` through
-`final_cov_step`, and leaves the others. The `[covariates]` defaults
-(`fixed`, `continuous`, `categorical`) are edited in the file.
+## Update settings
+
+`update_scm_settings()` writes the settings it is given and leaves the others
+unchanged.
 
 ```{r settings}
 update_scm_settings(config, forward_alpha = 0.01, num_rounds = 2)
@@ -114,26 +94,21 @@ scm <- read_scm(config)
 scm
 ```
 
-# Checking the plan
+## Check the plan
 
 `check_scm()` resolves the config to its plan without writing or running
-anything: the candidates and the thetas they name, the options, the worst case
-number of fits, and pharos' warnings. Once a process has started it also
-reports where it stands and whether the config changed since.
+anything.
 
 ```{r check, results='asis'}
 check_scm(scm)
 ```
 
-A name that does not match a `$THETA` comment is the most common problem, and
-the error lists the names pharos did resolve.
+# Running an SCM process
 
-# Submitting, following and stopping
+## Submit to SLURM
 
-`submit_scm_to_slurm()` queues the driver job and returns. It needs the
-`pharos` CLI on `PATH` at the version hyperion was built for, the SLURM tools,
-and partitions that exist; it refuses a completed process unless
-`overwrite = TRUE`, and a plan the running process cannot resume under.
+`submit_scm_to_slurm()` queues the driver job, which submits the model fits
+and waits for them.
 
 ```{r submit, eval = FALSE}
 submit_scm_to_slurm(scm, partition = "cpu")
@@ -143,13 +118,10 @@ submit_scm_to_slurm(scm, partition = "cpu")
 #> stop it with `stop_scm("scm-demo/scm/1001scm.toml")`.
 ```
 
-`get_scm_status()` reads the process off disk at the time of the call: each
-decided round with its table, the open round fit by fit, and whether the
-driver is still running. `stop_scm()` pauses the process (the driver is
-stopped, fits still in the queue are cancelled, running fits finish and are
-used on resume); submitting the config again resumes it. `num_rounds` pauses
-after that many rounds, and a config change resumes from where the process
-stands unless it changes the candidates it was built on.
+## Follow, stop, and resume
+
+`get_scm_status()` reads where the process stands. `stop_scm()` pauses it, and
+submitting the config again resumes it.
 
 ```{r follow, eval = FALSE}
 get_scm_status(scm)
@@ -158,78 +130,47 @@ submit_scm_to_slurm(scm) # resumes
 submit_scm_to_slurm(scm, overwrite = TRUE) # starts over
 ```
 
-# Reading the results
+# SCM results
 
-The package ships a completed process as a fixture. `get_scm_status()` and
-`summary()` return the process record (what pharos writes to
-`scm_summary.json`) and print it as facts and tables, the way a model
-summary prints.
+## Status and summary
+
+`get_scm_status()` and `summary()` return the process record and print it as
+facts and tables.
 
 ```{r status-complete, results='asis'}
-done <- read_scm("scm-complete/scm/1001scm.toml")
+done <- read_scm(file.path("scm-complete", "scm", "1001scm.toml"))
 get_scm_status(done)
 ```
 
-`summary()` takes the same options as `pharos nonmem scm summary`: `round` and
-`candidate` narrow what prints, `long`, `timing` and `files` add detail. The
-returned object is always the whole record.
+Use `round` and `candidate` to narrow the summary, and `long`, `timing`, and
+`files` to add detail:
 
 ```{r summary-round, results='asis'}
 summary(done, round = "forward_round1", long = TRUE)
 ```
 
-# Getting a fitted model
+## Get a fitted model
 
 `get_scm_model()` reads one of the process's fits as a `hyperion_nonmem_model`,
-the object `read_model()` gives for any run, so `summary()` and the parameter
-functions work on it. `round` names a stage, `"reference"`, `"forward_final"`
-or `"final"`, or a selection round as `summary()` takes it; in a round,
-`candidate` picks one effect's fit, and left out gives the round's selected
-candidate.
-A fit that was retried comes back as the attempt that counted.
+so `summary()` and the parameter functions work on it.
 
 ```{r model-final, results='asis'}
 final <- get_scm_model(done, "final")
 final
 ```
 
-`summary(final)` then reads its run like any other. The attempt that counted
-is the one returned: `WT_V` was retried in the second forward round, so its
-fit there is the retry.
+Pass a round and a `candidate` to get one effect's fit:
 
 ```{r model-round}
 get_model_name(get_scm_model(done, "forward_round2", candidate = "WT_V"))
 ```
 
-# The process as a lineage
+## SCM lineage
 
-`get_scm_lineage()` builds the lineage tree of the process's fits from its
-record, the `hyperion_nonmem_tree` that `get_model_lineage()` gives for a
-project. Every fit is based on the model its round tested against, and each
-node is tagged with its round, described by what it added or dropped, and
-carries the covariates its model has, so the tree goes straight into
-`hyperion.tables::apply_summary_spec()` for a run summary table of the
-process with a section per round; `scm_summary_spec()` there builds the spec
-for it.
+`get_scm_lineage()` builds the lineage tree of the process's fits. The tree
+can be passed to `hyperion.tables::apply_summary_spec()` for a run summary
+table of the process.
 
 ```{r lineage, results='asis'}
 get_scm_lineage(done)
 ```
-
-# What stays in the CLI
-
-`pharos nonmem scm run`, which drives the process from a terminal instead of a
-SLURM job, is not wrapped: it blocks until the process ends and takes over the
-terminal. Everything else in `pharos nonmem scm` has a hyperion function.
-
-| pharos                    | hyperion                     |
-|---------------------------|------------------------------|
-| `scm init`                | `init_scm()`                 |
-| edit `<stem>scm.toml`     | `read_scm()`, `update_scm_settings()`, `add_scm_effect()`, `update_scm_effect()`, `remove_scm_effect()` |
-| `scm plan`                | `check_scm()`                |
-| `scm slurm submit`        | `submit_scm_to_slurm()`      |
-| `scm status`              | `get_scm_status()`           |
-| `scm stop`                | `stop_scm()`                 |
-| `scm summary`             | `summary()`                  |
-| read a fit's `.mod`       | `get_scm_model()`            |
-| lineage of the fits       | `get_scm_lineage()`          |

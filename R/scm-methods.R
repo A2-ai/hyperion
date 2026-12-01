@@ -1,3 +1,43 @@
+#' @exportS3Method base::`$<-` hyperion_nonmem_scm
+#' @noRd
+`$<-.hyperion_nonmem_scm` <- function(x, name, value) {
+  x <- NextMethod()
+  attr(x, "edited") <- TRUE
+  x
+}
+
+#' @exportS3Method base::`[[<-` hyperion_nonmem_scm
+#' @noRd
+`[[<-.hyperion_nonmem_scm` <- function(x, ..., value) {
+  x <- NextMethod()
+  attr(x, "edited") <- TRUE
+  x
+}
+
+#' @exportS3Method base::`[<-` hyperion_nonmem_scm
+#' @noRd
+`[<-.hyperion_nonmem_scm` <- function(x, ..., value) {
+  x <- NextMethod()
+  attr(x, "edited") <- TRUE
+  x
+}
+
+#' Warn before using the backing file of an edited SCM snapshot
+#' @noRd
+warn_scm_edited <- function(scm) {
+  if (inherits(scm, "hyperion_nonmem_scm") && isTRUE(attr(scm, "edited"))) {
+    rlang::warn(
+      c(
+        "This SCM object has been modified in memory; its changes are not saved.",
+        i = "This operation uses the backing file, not the edited values.",
+        i = "Use update_scm_settings() or the SCM effect-editing functions to save changes, then read_scm() to refresh the object."
+      ),
+      class = "hyperion_scm_edited"
+    )
+  }
+  invisible(NULL)
+}
+
 #' @noRd
 build_scm_display_parts <- function(x) {
   effects <- normalize_effects(x$covariates$effects)
@@ -389,6 +429,7 @@ summary.hyperion_nonmem_scm <- function(
   files = FALSE,
   ...
 ) {
+  warn_scm_edited(object)
   res <- get_scm_summary(object, round, candidate, long, timing, files)
   attr(res, "view") <- list(
     round = round,

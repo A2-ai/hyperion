@@ -14,7 +14,11 @@ A \code{hyperion_nonmem_scm} S3 object. Candidate effects are under
 \code{covariates$effects}.
 }
 \description{
-Read an SCM config
+Returns a snapshot of the config. Assigning to the object does not save
+changes: it marks the object as edited. Functions that use its backing
+file warn when given an edited object and continue using the saved file.
+Use \code{\link[=update_scm_settings]{update_scm_settings()}} or the effect-editing functions to save
+changes, then call \code{read_scm()} again to get a fresh, unedited snapshot.
 }
 \examples{
 \dontrun{

@@ -17,6 +17,12 @@ SLURM_INHERITED_VARS <- c(
 
 #' Read an SCM config
 #'
+#' Returns a snapshot of the config. Assigning to the object does not save
+#' changes: it marks the object as edited. Functions that use its backing
+#' file warn when given an edited object and continue using the saved file.
+#' Use [update_scm_settings()] or the effect-editing functions to save
+#' changes, then call `read_scm()` again to get a fresh, unedited snapshot.
+#'
 #' @param path Path to the SCM config (`<stem>scm.toml`).
 #' @return A `hyperion_nonmem_scm` S3 object. Candidate effects are under
 #'   `covariates$effects`.
@@ -32,6 +38,7 @@ read_scm <- function(path) {
   path <- normalizePath(path, mustWork = FALSE)
   attr(x, "config_source") <- to_config_relative(path)
   attr(x, "filename") <- sub(paste0(SCM_CONFIG_SUFFIX, "$"), "", basename(path))
+  attr(x, "edited") <- FALSE
   class(x) <- "hyperion_nonmem_scm"
   x
 }
@@ -331,6 +338,7 @@ warn_scm_effects_differ <- function(current, given) {
 #' check_scm(scm, num_rounds = 2)
 #' }
 check_scm <- function(scm, num_rounds = NULL) {
+  warn_scm_edited(scm)
   check_scm_impl(scm, num_rounds)
 }
 
@@ -381,6 +389,7 @@ submit_scm_to_slurm <- function(
     )
   }
   check_pharos_cli_version(allow_version_mismatch)
+  warn_scm_edited(scm)
   res <- without_slurm_env(submit_scm_to_slurm_impl(
     scm,
     num_rounds,
@@ -478,6 +487,7 @@ without_slurm_env <- function(expr) {
 #' stop_scm("model/nonmem/scm/run001scm.toml")
 #' }
 stop_scm <- function(scm) {
+  warn_scm_edited(scm)
   res <- stop_scm_impl(scm)
   cli::cli_h1("SCM Stop: {res$out_dir}")
   process <- if (isTRUE(res$was_alive)) {
@@ -520,6 +530,7 @@ stop_scm <- function(scm) {
 #' get_scm_status("model/nonmem/scm/run001scm.toml")
 #' }
 get_scm_status <- function(scm) {
+  warn_scm_edited(scm)
   res <- get_scm_status_impl(scm)
   for (w in res$warnings) {
     rlang::warn(w)

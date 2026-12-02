@@ -103,6 +103,25 @@
 #'   \item [submit_model_to_sge()] - Submit to SGE scheduler
 #' }
 #'
+#' @section Stepwise Covariate Modeling:
+#' Functions for configuring, submitting, and summarizing an SCM process:
+#' \itemize{
+#'   \item [init_scm()] - Initialize an SCM config for a model
+#'   \item [read_scm()] - Read an SCM config
+#'   \item [update_scm_settings()] - Update the settings of an SCM config
+#'   \item [ScmEffect] - SCM candidate effect class
+#'   \item [add_scm_effect()] - Add a candidate effect to an SCM config
+#'   \item [update_scm_effect()] - Update a candidate effect in an SCM config
+#'   \item [remove_scm_effect()] - Remove a candidate effect from an SCM config
+#'   \item [check_scm()] - Check an SCM config and show its plan
+#'   \item [submit_scm_to_slurm()] - Submit or resume an SCM process on SLURM
+#'   \item [get_scm_status()] - Get the current status of an SCM process
+#'   \item [summary()] - Get a summary of an SCM process
+#'   \item [get_scm_model()] - Get a model fitted by an SCM process
+#'   \item [get_scm_lineage()] - Get the lineage tree of an SCM process's fits
+#'   \item [stop_scm()] - Stop an SCM process
+#' }
+#'
 ## usethis namespace: start
 #' @importFrom lifecycle deprecated
 ## usethis namespace: end

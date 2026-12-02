@@ -1,0 +1,61 @@
+
+<strong>SCM Plan: scm/scm/1001</strong>
+
+<strong>Model:</strong> scm/1001.mod
+
+<strong>Direction:</strong> forward -&gt; backward
+
+<strong>Alphas:</strong> forward = 0.05, backward = 0.001
+
+<strong>Retries:</strong> 3 per failed fit, jittered 5%
+
+<strong>Covariance step:</strong> off in the round fits
+
+<strong>Forward fit:</strong> re-fit the forward model with the cov step on
+
+<strong>Final fit:</strong> re-fit the final model with the cov step on
+
+<strong>Rounds:</strong> all
+
+<strong>Max models:</strong> 13 (incl. reference fit, excl. retries)
+
+
+<strong>Candidates</strong>
+
+<table class="table table-striped">
+ <thead>
+  <tr>
+   <th style="text-align:left;"> Effect </th>
+   <th style="text-align:left;"> Theta </th>
+   <th style="text-align:left;"> Type </th>
+   <th style="text-align:right;"> Initial </th>
+   <th style="text-align:right;"> Fixed </th>
+  </tr>
+ </thead>
+<tbody>
+  <tr>
+   <td style="text-align:left;"> WT_CL </td>
+   <td style="text-align:left;"> THETA(4) </td>
+   <td style="text-align:left;"> continuous </td>
+   <td style="text-align:right;"> 0.1 </td>
+   <td style="text-align:right;"> 0 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> CRCL_CL </td>
+   <td style="text-align:left;"> THETA(5) </td>
+   <td style="text-align:left;"> continuous </td>
+   <td style="text-align:right;"> 0.1 </td>
+   <td style="text-align:right;"> 0 </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> WT_V </td>
+   <td style="text-align:left;"> THETA(6) </td>
+   <td style="text-align:left;"> continuous </td>
+   <td style="text-align:right;"> 0.1 </td>
+   <td style="text-align:right;"> 0 </td>
+  </tr>
+</tbody>
+</table>
+
+<span style="color: #9A6700;">&#x26A0;</span> cov_step is off: the initial model's $COVARIANCE record will be removed from the round models
+

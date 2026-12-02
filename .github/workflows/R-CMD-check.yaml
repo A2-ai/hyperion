@@ -22,11 +22,11 @@ jobs:
         config:
           #- {os: windows-latest, r: '4.5', rust-version: 'stable-msvc', rust-target: 'x86_64-pc-windows-gnu'}
           - {os: macos-latest,   r: '4.6', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.06'}
-          - {os: ubuntu-latest,  r: '4.6', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.06'}
-          - {os: ubuntu-latest,  r: '4.5', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.06'}
-          - {os: ubuntu-latest,  r: '4.4', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.04'}
-          - {os: ubuntu-latest,  r: '4.3', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/stratus/2025-05-09/'}
-          - {os: ubuntu-latest,  r: '4.2', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/stratus/2026-06-30'}
+          - {os: ubuntu-24.04,  r: '4.6', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.06'}
+          - {os: ubuntu-24.04,  r: '4.5', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.06'}
+          - {os: ubuntu-24.04,  r: '4.4', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/nimbus/2026.04'}
+          - {os: ubuntu-24.04,  r: '4.3', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/stratus/2025-05-09/'}
+          - {os: ubuntu-24.04,  r: '4.2', rust-version: 'stable', repo: 'https://prism.dev.a2-ai.cloud/rpkgs/stratus/2026-06-30'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

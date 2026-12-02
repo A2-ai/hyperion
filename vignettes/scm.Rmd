@@ -1,0 +1,187 @@
+---
+title: "Stepwise Covariate Modeling"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Stepwise Covariate Modeling}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+
+# A throwaway pharos project holding the package's SCM fixtures: the planned
+# process under scm and a completed one under
+# scm-complete. Their records are relative to this root.
+vignette_root <- tempfile("hyperion-scm-")
+dir.create(vignette_root)
+file.copy(
+  system.file(c("scm", "scm-complete"), package = "hyperion"),
+  vignette_root,
+  recursive = TRUE
+)
+file.copy(system.file("pharos.toml", package = "hyperion"), vignette_root)
+options(hyperion.config_dir = vignette_root)
+knitr::opts_knit$set(root.dir = vignette_root)
+```
+
+```{r setup}
+library(hyperion)
+```
+
+# Initial model
+
+An SCM process starts from a model whose `$THETA` records already declare
+every covariate effect to be tested. Each candidate is fixed to 0 and named by
+its comment.
+
+```{r model, results='asis'}
+mod <- read_model(file.path("scm", "1001.mod"))
+mod
+```
+
+# SCM config
+
+## Initialize and read a config
+
+`init_scm()` writes the config, `<stem>scm.toml`, and returns its path.
+`read_scm()` creates a reference to the config file. Printing it or accessing
+its fields reads the current saved values. Assignments save immediately.
+
+```{r init}
+dir.create("scm-demo")
+file.copy(
+  c(file.path("scm", "1001.mod"), file.path("scm", "data.csv")),
+  "scm-demo"
+)
+
+config <- init_scm(
+  file.path("scm-demo", "1001.mod"),
+  effects = list(
+    "WT_CL",
+    list(name = "WT_V", type = "categorical", initial = 1, lower = 0, upper = 5)
+  )
+)
+scm <- read_scm(config)
+```
+
+```{r print-scm, results='asis'}
+scm
+```
+
+## Add, update, and remove effects
+
+`add_scm_effect()`, `update_scm_effect()`, and `remove_scm_effect()` edit the
+candidate effects in the config file. They accept a path or an SCM object;
+changes are saved immediately, and existing references see them without
+reassignment or rereading.
+
+```{r effects}
+scm |>
+  add_scm_effect("CRCL_CL", initial = 0.5) |>
+  update_scm_effect("WT_V", upper = 10) |>
+  remove_scm_effect("WT_CL")
+scm$covariates$effects
+```
+
+## Update settings
+
+`update_scm_settings()` writes the settings it is given and leaves the others
+unchanged.
+
+```{r settings}
+scm$forward_alpha <- 0.01
+update_scm_settings(scm, num_rounds = 2)
+scm
+```
+
+Use `as.list(scm)` to take a detached snapshot. Changing that list or an
+extracted effect does not write to the file; assigning back through `scm`
+does, including nested assignments such as
+`scm$covariates$effects[[1]]@initial <- 0.5`. File writes validate the changed
+settings and effect definitions; `check_scm()` checks the complete plan
+against the model before submission.
+
+## Check the plan
+
+`check_scm()` resolves the config to its plan without writing or running
+anything.
+
+```{r check, results='asis'}
+check_scm(scm)
+```
+
+# Running an SCM process
+
+## Submit to SLURM
+
+`submit_scm_to_slurm()` queues the driver job, which submits the model fits
+and waits for them.
+
+```{r submit, eval = FALSE}
+submit_scm_to_slurm(scm, partition = "cpu")
+#> ✔ Submitted the SCM process as slurm job 4242 (scm_1001)
+#> ℹ Log: .slurm-logs/scm_1001_4242.out
+#> Follow it with `get_scm_status("scm-demo/scm/1001scm.toml")`;
+#> stop it with `stop_scm("scm-demo/scm/1001scm.toml")`.
+```
+
+## Follow, stop, and resume
+
+`get_scm_status()` reads where the process stands. `stop_scm()` pauses it, and
+submitting the config again resumes it.
+
+```{r follow, eval = FALSE}
+get_scm_status(scm)
+stop_scm(scm)
+submit_scm_to_slurm(scm) # resumes
+submit_scm_to_slurm(scm, overwrite = TRUE) # starts over
+```
+
+# SCM results
+
+## Status and summary
+
+`get_scm_status()` and `summary()` return the process record and print it as
+facts and tables.
+
+```{r status-complete, results='asis'}
+done <- read_scm(file.path("scm-complete", "scm", "1001scm.toml"))
+get_scm_status(done)
+```
+
+Use `round` and `candidate` to narrow the summary, and `long`, `timing`, and
+`files` to add detail:
+
+```{r summary-round, results='asis'}
+summary(done, round = "forward_round1", long = TRUE)
+```
+
+## Get a fitted model
+
+`get_scm_model()` reads one of the process's fits as a `hyperion_nonmem_model`,
+so `summary()` and the parameter functions work on it.
+
+```{r model-final, results='asis'}
+final <- get_scm_model(done, "final")
+final
+```
+
+Pass a round and a `candidate` to get one effect's fit:
+
+```{r model-round}
+get_model_name(get_scm_model(done, "forward_round2", candidate = "WT_V"))
+```
+
+## SCM lineage
+
+`get_scm_lineage()` builds the lineage tree of the process's fits. The tree
+can be passed to `hyperion.tables::apply_summary_spec()` for a run summary
+table of the process.
+
+```{r lineage, results='asis'}
+get_scm_lineage(done)
+```

@@ -1,3 +1,33 @@
+# hyperion 0.7.0
+
+## Breaking changes
+
+- Requires pharos CLI 0.8.0.
+
+## New features
+
+- Stepwise covariate modeling (SCM) suite for covariate analysis.
+  `init_scm()` writes `<stem>scm.toml` and allows users to fill in covariates. 
+  `read_scm()` returns a live reference to the config: field access and printing
+  read current values, while replacement assignments save immediately.
+  `as.list(scm)` returns a detached snapshot.
+- `update_scm_settings()` edits the settings of an SCM config in place, and
+  `add_scm_effect()`, `update_scm_effect()` and `remove_scm_effect()` give the
+  ability to update covariates, their types, initial estimates, and bounds.
+  These helpers accept config paths or SCM objects and can be piped; every
+  edit saves to the file without requiring reassignment or a separate write.
+- `check_scm()` shows the planned process for an existing config file.
+- `submit_scm_to_slurm()` starts or resumes the process as a SLURM driver job and `stop_scm()` pauses it.
+- `get_scm_status()` and `summary()` return the process record.
+  `check_scm()`, `get_scm_status()` and `summary()` print as facts and
+  tables, like `summary()` of a model, and rendered documents get the same
+  layout as HTML tables.
+- `get_scm_model()` reads a model fitted by an SCM process, by round and
+  candidate or by stage (`"reference"`, `"forward_final"`, `"final"`), as a
+  `hyperion_nonmem_model`.
+- `get_scm_lineage()` builds the lineage tree of an SCM process's fits from
+  its process record.
+
 # hyperion 0.6.0
 
 ## Breaking changes

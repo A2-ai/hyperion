@@ -128,6 +128,27 @@ Functions for submitting models to compute clusters:
 }
 }
 
+\section{Stepwise Covariate Modeling}{
+
+Functions for configuring, submitting, and summarizing an SCM process:
+\itemize{
+\item \code{\link[=init_scm]{init_scm()}} - Initialize an SCM config for a model
+\item \code{\link[=read_scm]{read_scm()}} - Read an SCM config
+\item \code{\link[=update_scm_settings]{update_scm_settings()}} - Update the settings of an SCM config
+\item \link{ScmEffect} - SCM candidate effect class
+\item \code{\link[=add_scm_effect]{add_scm_effect()}} - Add a candidate effect to an SCM config
+\item \code{\link[=update_scm_effect]{update_scm_effect()}} - Update a candidate effect in an SCM config
+\item \code{\link[=remove_scm_effect]{remove_scm_effect()}} - Remove a candidate effect from an SCM config
+\item \code{\link[=check_scm]{check_scm()}} - Check an SCM config and show its plan
+\item \code{\link[=submit_scm_to_slurm]{submit_scm_to_slurm()}} - Submit or resume an SCM process on SLURM
+\item \code{\link[=get_scm_status]{get_scm_status()}} - Get the current status of an SCM process
+\item \code{\link[=summary]{summary()}} - Get a summary of an SCM process
+\item \code{\link[=get_scm_model]{get_scm_model()}} - Get a model fitted by an SCM process
+\item \code{\link[=get_scm_lineage]{get_scm_lineage()}} - Get the lineage tree of an SCM process's fits
+\item \code{\link[=stop_scm]{stop_scm()}} - Stop an SCM process
+}
+}
+
 \seealso{
 Useful links:
 \itemize{

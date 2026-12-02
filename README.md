@@ -11,7 +11,7 @@ Dependency](https://github.com/A2-ai/hyperion/actions/workflows/pharos-dependenc
 [![extendr](https://img.shields.io/badge/extendr-%5E0.9.0-276DC2)](https://extendr.github.io/extendr/extendr_api/)
 <!-- badges: end -->
 
-Hyperion is a companion R packge to the cli tool
+Hyperion is a companion R package to the cli tool
 [pharos](https://github.com/a2-ai/pharos) for managing and running
 pharamceutical models directly from R. NONMEM is the first supported
 modelling software.
@@ -20,7 +20,7 @@ modelling software.
 
 to install the latest release
 
-    install.packages("hyperion", repos = c("hyperion" = "https://prism.dev.a2-ai.cloud/rpkgs/hyperion-eco/v2", getOption("repos")))
+    install.packages("hyperion", repos = c("hyperion" = "https://prism.dev.a2-ai.cloud/rpkgs/hyperion-eco/v3", getOption("repos")))
 
 You can install the development version of hyperion from
 [GitHub](https://github.com/) with:

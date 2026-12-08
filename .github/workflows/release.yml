@@ -38,6 +38,7 @@ jobs:
   preflight:
     name: Preflight release
     runs-on: ubuntu-latest
+    environment: prism-release
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       is_rc: ${{ steps.tag.outputs.is_rc }}
@@ -462,6 +463,7 @@ jobs:
       needs.finalize.result == 'success' &&
       (needs.preflight.outputs.is_prerelease != 'true' || inputs.publish == true)
     runs-on: ubuntu-latest
+    environment: prism-release
     concurrency:
       group: prism-deploy-${{ github.repository }}-${{ needs.preflight.outputs.tag }}
       cancel-in-progress: false

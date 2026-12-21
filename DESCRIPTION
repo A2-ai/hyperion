@@ -6,7 +6,7 @@ Authors@R: c(
     person("Vincent", "Prouillet", ,"vincent@a2-ai.com", role = c("aut")),
     person("Brendan", "Sulkowski", ,"brendan@a2-ai.com", role = c("aut")),
     person("Mossa M.", "Reimert", ,"mossa@a2-ai.com", role = c("aut")),
-    person("Devin", "Pastoor", ,"devin@a2-ai.com", role = c("aut")),
+    person("Devin", "Pastoor", ,"devin@a2-ai.com", role = c("aut"))
     )
 Description: Hyperion is an R interface to the pharos CLI for
     pharmaceutical model development workflows. Streamlines
